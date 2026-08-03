@@ -75,11 +75,9 @@ def current_step_text():
 
 
 def rail_split():
-    """How far down the station list the recorded run ends, as a percentage.
-    Derived from the rows actually rendered, so it tracks CURRENT."""
+    """Kept for reference: the rail is now per-list, so no percentage is needed."""
     nums = [n for n, _ in STEPS]
-    done = sum(1 for n in nums if n <= CURRENT)
-    return round(done / len(nums) * 100, 1)
+    return round(sum(1 for n in nums if n <= CURRENT) / len(nums) * 100, 1)
 
 FIELDS = [
     ("Biology / Biomedical Sciences / Bioinformatics / Genetics", 16.5),
@@ -156,8 +154,6 @@ PRINCIPLES = [
                                "evolve on participant input."),
     ("Academic operating model", "Transparent contributions, authorship rules, peer-reviewed "
                                  "outputs."),
-    ("Host-institute governance", "The first stage runs inside a host-institute framework for "
-                                  "administrative, legal and IP guidance, extendable later."),
     ("Safety-centred participation", "Controlled sharing of contact details, optional anonymity "
                                      "in the early stages."),
     ("Copyright from the start", "Draft text, figures and original materials are covered by "
@@ -330,7 +326,7 @@ CSS = r"""
   --paper:#FBFAF8; --grid-minor:#E7EDE4; --grid-major:#CBD9C7;
   --recording:#0E7C4A; --projected:#D2242B; --unrecorded:#8A9196;
   --graphite:#24282B; --annotation:#646B70;
-  --maxw:1240px; --rail:{RAIL}%;
+  --maxw:1240px;
   --mono:"Martian Mono",ui-monospace,monospace;
   --sans:Archivo,system-ui,-apple-system,Segoe UI,sans-serif;
 }
@@ -511,12 +507,25 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 
 /* ---------- roadmap ---------- */
 .stns{list-style:none;margin:0;padding:0;position:relative}
-/* recorded rail: solid. unrecorded rail: 1px dashed, same grammar as the channels. */
-.stns::before{content:"";position:absolute;inset-block-start:18px;block-size:var(--rail);
+/* The list is split at the current station, so each list carries one uniform rail:
+   solid green for the recorded run, 1px dashed for what has not been recorded. */
+.stns::before{content:"";position:absolute;inset-block-start:18px;
+  block-size:calc(var(--draw,1) * (100% - 30px));
   inset-inline-start:47px;inline-size:2px;background:var(--recording)}
-.stns::after{content:"";position:absolute;inset-block:var(--rail) 18px;
-  inset-inline-start:47.5px;inline-size:1px;
+.stns-rest::before{inset-inline-start:47.5px;inline-size:1px;
   background:repeating-linear-gradient(to bottom,var(--unrecorded) 0 7px,transparent 7px 13px)}
+
+/* Scroll-drawn state. Only applied by script, and never under reduced motion,
+   so the default render is the finished trace. */
+.stns.drawing .stn::before{opacity:0;scale:.2 1;transform-origin:left center}
+.stns.drawing .stn::after{opacity:0;scale:.4}
+.stns.drawing .stn-n,.stns.drawing .stn-t{opacity:.28}
+.stns.drawing .stn.is-passed::before{opacity:1;scale:1 1;
+  transition:opacity .3s ease,scale .45s cubic-bezier(.16,1,.3,1)}
+.stns.drawing .stn.is-passed::after{opacity:1;scale:1;
+  transition:opacity .35s ease .1s,scale .5s cubic-bezier(.16,1,.3,1) .1s}
+.stns.drawing .stn.is-passed .stn-n,.stns.drawing .stn.is-passed .stn-t{opacity:1;
+  transition:opacity .4s ease}
 .stn{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:34px;
   align-items:baseline;padding-block:11px;position:relative}
 .stn::before{content:"";position:absolute;inset-inline-start:42px;inset-block-start:1.16em;
@@ -742,6 +751,44 @@ var CUR = 5;
     var d=document.getElementById(id); if(d) d.open=false; });
 })();
 
+// The 21 stations draw as you scroll: the rail extends, each tick lands as it is
+// passed. Enhancement only — without this the page renders the finished trace.
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var lists=[].slice.call(document.querySelectorAll('.stns:not(.stns-tail)'));
+  if(!lists.length) return;
+  lists.forEach(function(l){ l.classList.add('drawing'); l.style.setProperty('--draw','0'); });
+
+  var ticking=false;
+  function frame(){
+    ticking=false;
+    var vh=window.innerHeight;
+    lists.forEach(function(list){
+      var r=list.getBoundingClientRect();
+      // the pen sits two-thirds down the viewport; progress is how far the list
+      // has travelled past it
+      var line=vh*0.66;
+      var p=(line-r.top)/Math.max(r.height,1);
+      p=Math.max(0,Math.min(1,p));
+      list.style.setProperty('--draw',p.toFixed(3));
+      var y=r.top+r.height*p;
+      [].forEach.call(list.querySelectorAll('.stn'),function(li){
+        var t=li.getBoundingClientRect().top+14;
+        li.classList.toggle('is-passed', t<=y+2);
+      });
+      if(p>=1) { list.classList.remove('drawing'); list.style.removeProperty('--draw'); }
+    });
+  }
+  function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  // a closed <details> changes the list height, so redraw when it opens
+  [].forEach.call(document.querySelectorAll('.more'),function(d){
+    d.addEventListener('toggle',onScroll); });
+  frame();
+})();
+
 // Sticky bar: appears past the hero, tracks the section you are in.
 (function(){
   var bar=document.getElementById('railbar'); if(!bar) return;
@@ -838,7 +885,7 @@ def build():
         f'''<div{' class="warn"' if i == 1 else ''}><h3>{t}</h3><p>{d}</p></div>'''
         for i, (t, d) in enumerate(PRINCIPLES))
 
-    css = CSS.replace("{RAIL}", str(rail_split()))
+    css = CSS
     doc = f'''<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -869,7 +916,7 @@ Registration is anonymous and free.">
     <div class="wrap">
       <a href="#what">What this is</a><a href="#who">Who runs this</a>
       <a href="#stages">Three stages</a><a href="#stations">The 21 stations</a>
-      <a href="#wait">Why it takes months</a><a href="#fields">Who has registered</a>
+      <a href="#wait">Why it takes months?</a><a href="#fields">Who has registered</a>
       <a href="#run">How it is run</a><a href="#questions">Questions</a>
       <a href="#register">Register</a>
     </div>
@@ -923,10 +970,8 @@ Registration is anonymous and free.">
       expertise. Nothing else. When enough people share a keyword, a small team forms around it,
       chooses its own question, writes it up, and submits it. Authorship follows contribution.
       Everyone approves the draft before it goes out.</p>
-      <p><b>Iran-LIFT is not governmental and not political.</b> It is run by researchers in
-      the diaspora, has no affiliation with any state programme, and takes no position on
-      anything but the science. Nobody is asked for their politics, and nobody is asked for
-      their name.</p>
+      <p><b>Iran-LIFT is not governmental and not political.</b> It is run by researchers in the diaspora.
+      Nobody is asked for their politics, and nobody is asked for their name.</p>
     </div>
   </div>
 </section>
@@ -1010,7 +1055,7 @@ Registration is anonymous and free.">
 <section id="wait">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Why it takes months</h2>
+      <h2>Why does it take months?</h2>
       <p class="big">A team cannot form until enough people share a keyword. Until then, your
       entry sits in the pool and nothing visible happens. This is how the matching works, and it is
       not a sign you have been forgotten.</p>
@@ -1045,11 +1090,11 @@ Registration is anonymous and free.">
     </div>
 
     {spectrum()}
-    <p class="caption">Bars are scaled to the largest field, not to 100%. Relative share of
-    participants by field, as circulated on {SNAPSHOT}.
-    A moving snapshot, not a final figure; the values sum to 100.1% after rounding. Life-science
-    fields dominate, which is why researchers in biology, biomedicine, bioinformatics, genetics
-    and omics are asked to register early &mdash; those topics reach team size first.</p>
+    <p class="caption">Relative share of participants by field. Bars are scaled to the largest
+    field, not to 100%; the values sum to 100.1% after rounding. This is a moving snapshot, not
+    a final figure. Life-science fields dominate, which is why researchers in biology,
+    biomedicine, bioinformatics, genetics and omics are asked to register early &mdash; those
+    topics reach team size first.</p>
   </div>
 </section>
 
@@ -1059,7 +1104,7 @@ Registration is anonymous and free.">
   <div class="wrap">
     <div class="sec-head">
       <h2>How it is run</h2>
-      <p class="big">Ten commitments the project made to itself before it asked anyone
+      <p class="big">The commitments the project made to itself before it asked anyone
       to join.</p>
     </div>
     <div class="plate">
@@ -1076,8 +1121,7 @@ Registration is anonymous and free.">
     <dl class="faq">
       <dt>How do I check this is real?</dt>
       <dd>Open the ORCID record linked above. It is a public research profile that lists
-        Iran-LIFT, and it is not something an outsider can edit. The registration form also
-        names the same person and the same two university addresses as the email you received.</dd>
+        Iran-LIFT, and it is not something an outsider can edit. The registration form names the same person.</dd>
       <dt>What happens after I submit?</dt>
       <dd>Nothing visible, for a while. Your keywords go into a pool. When enough people share
         a keyword, a team forms and you are contacted &mdash; but only if you chose to be
@@ -1143,7 +1187,6 @@ Registration is anonymous and free.">
 <section class="close">
   <div class="wrap">
     <blockquote>Iran&rsquo;s future will be written by those who show up &mdash; together.</blockquote>
-    <cite>From the Iran-LIFT invitation</cite>
   </div>
 </section>
 </main>
