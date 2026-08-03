@@ -23,6 +23,9 @@ def data_url(rel):
     b = (HERE / rel).read_bytes()
     return "data:image/png;base64," + base64.b64encode(b).decode()
 FORM = "https://forms.gle/kgE7Gy7crEhZTTxu9"
+CTA_LABEL = "Add your keywords"   # the button text, used in all three places
+SHOW_EMAIL_LINE = False              # the "if you received our invitation email" line
+
 DRAFT = True      # flip to False on co-founder approval: drops the banner and allows indexing
 ARROW = ('<svg class="arw" viewBox="0 0 24 12" aria-hidden="true" focusable="false">'
          '<path d="M0 6h21M16 1l5 5-5 5"/></svg>')
@@ -470,11 +473,11 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 @media (max-width:700px){.channels{display:none}}
 
 .stages{display:grid;gap:clamp(30px,4vw,44px)}
-.stage{display:grid;grid-template-columns:196px minmax(0,1fr);
+.stage{display:grid;grid-template-columns:244px minmax(0,1fr);
   gap:clamp(22px,3.5vw,48px);align-items:start;
   padding-block-start:clamp(26px,3.4vw,38px);border-block-start:1px solid var(--grid-major)}
 .stage:first-child{border-block-start:0;padding-block-start:0}
-@media (max-width:720px){.stage{grid-template-columns:120px minmax(0,1fr)}}
+@media (max-width:720px){.stage{grid-template-columns:150px minmax(0,1fr)}}
 
 .emblem{display:block;inline-size:100%;aspect-ratio:1;margin-block-start:2px;
   -webkit-mask-image:var(--m);mask-image:var(--m);
@@ -486,7 +489,7 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .stage--projected .emblem{background:var(--projected)}
 @media (max-width:540px){
   .stage{grid-template-columns:1fr;gap:18px}
-  .stage .emblem{inline-size:132px}
+  .stage .emblem{inline-size:172px}
 }
 .stage-state{margin-block:0 10px}
 .stage--recording .stage-state{color:var(--recording)}
@@ -811,6 +814,9 @@ the verdict, and DESIGN.md
 
 def build():
     robots = "noindex,nofollow" if DRAFT else "index,follow"
+    email_line = ('<p class="from-email">If you received our invitation email, sent '
+                  f'{INVITE_DATE} from <b>ehsan.pashayahi@helsinki.fi</b>, this is the same '
+                  'project.</p>') if SHOW_EMAIL_LINE else ''
     draft_banner = ('<p class="draft">Draft: prepared for review by the Iran-LIFT '
                     'co-founders. Not yet an official page.</p>') if DRAFT else ''
 
@@ -857,7 +863,7 @@ Registration is anonymous and free.">
     <button class="rail-sections mono" id="railToggle" aria-expanded="false" aria-controls="railMenu">
       <span id="railWhere">Station {CURRENT} &middot; now</span>
     </button>
-    <a class="cta cta-sm" href="{FORM}" target="_blank" rel="noopener noreferrer">Add your keywords {ARROW}</a>
+    <a class="cta cta-sm" href="{FORM}" target="_blank" rel="noopener noreferrer">{CTA_LABEL} {ARROW}</a>
   </div>
   <nav class="rail-menu" id="railMenu" hidden aria-label="Sections">
     <div class="wrap">
@@ -896,13 +902,12 @@ Registration is anonymous and free.">
         {current_step_text()}.</span></p>
       <div class="readout-act">
         <a class="cta" href="{FORM}" target="_blank" rel="noopener noreferrer">
-          Add your keywords {ARROW}</a>
+          {CTA_LABEL} {ARROW}</a>
         <p class="cta-dest mono">Anonymous Google&nbsp;Form &middot; no name, no account</p>
       </div>
     </div>
 
-    <p class="from-email">If you received our invitation email, sent {INVITE_DATE} from
-    <b>ehsan.pashayahi@helsinki.fi</b>, this is the same project.</p>
+    {email_line}
   </div>
 </section>
 
@@ -1107,7 +1112,7 @@ Registration is anonymous and free.">
         a team forms and the work starts.</p>
         <p style="margin-block:clamp(26px,3.4vw,34px) 0">
           <a class="cta" href="{FORM}" target="_blank" rel="noopener noreferrer">
-            Add your keywords <span class="arw">&rarr;</span></a></p>
+            {CTA_LABEL} {ARROW}</a></p>
         <p class="dest">{FORM.replace('https://', '')}</p>
         <p class="small-note" style="margin-block-start:12px">The form is hosted by Google,
         which is not reachable from every network. If it does not open, try another connection,
@@ -1138,7 +1143,7 @@ Registration is anonymous and free.">
 <section class="close">
   <div class="wrap">
     <blockquote>Iran&rsquo;s future will be written by those who show up &mdash; together.</blockquote>
-    <cite>From the Iran-LIFT invitation, {INVITE_DATE}</cite>
+    <cite>From the Iran-LIFT invitation</cite>
   </div>
 </section>
 </main>
