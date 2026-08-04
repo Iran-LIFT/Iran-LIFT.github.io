@@ -190,7 +190,7 @@ def hero_trace():
     ticks, nums = [], []
     for i in range(n):
         recorded = i <= pen_i
-        cls = "tk on" if recorded else "tk"
+        cls = "tk on" if recorded else ("tk next" if i == pen_i + 1 else "tk")
         ticks.append(f'<line class="{cls}" x1="{xs[i]:.1f}" y1="{base:.1f}" '
                      f'x2="{xs[i]:.1f}" y2="{base+9:.1f}"/>')
         if i % 2 == 0 or i == pen_i:
@@ -202,6 +202,7 @@ def hero_trace():
      preserveAspectRatio="xMinYMid slice" role="img"
      aria-label="A recording trace crossing twenty-one stations and stopping at station {word(CURRENT)}, where the project currently is.">
   <line class="axis" x1="{x0}" y1="{base}" x2="{x1}" y2="{base}"/>
+  <line class="feed" x1="{xs[pen_i]:.1f}" y1="{base:.1f}" x2="{x1}" y2="{base:.1f}"/>
   {''.join(ticks)}
   {''.join(nums)}
   <path class="trace-ink" d="{d}"/>
@@ -410,6 +411,11 @@ section{padding-block:clamp(72px,10vw,128px)}
 .axis{stroke:var(--grid-major);stroke-width:1}
 .tk{stroke:var(--grid-major);stroke-width:1}
 .tk.on{stroke:var(--recording);stroke-width:1.5}
+.tk.next{stroke:var(--recording);stroke-width:1.25;opacity:.4}
+/* Paper still feeding: the pen has not stopped, it has not got there yet. */
+.feed{stroke:var(--recording);stroke-width:1;opacity:.26;stroke-dasharray:2 7;
+  animation:feed 3.4s linear 1.9s infinite}
+@keyframes feed{to{stroke-dashoffset:-18}}
 .num{font-family:var(--mono);font-size:11px;fill:var(--annotation);text-anchor:middle;
   letter-spacing:.04em}
 .num.on{fill:var(--recording)}
@@ -725,6 +731,7 @@ footer p{max-width:66ch}
   .trace-ink{stroke-dashoffset:0}
   .pen-drop,.pen-dot{opacity:1}
   .pen-halo{display:none}
+  .feed{animation:none}
   .slice.is-active{transform:none}
 }
 /* SVG type is in user units, so it shrinks with the box. Scale it back per
@@ -916,7 +923,7 @@ Registration is anonymous and free.">
     <div class="wrap">
       <a href="#what">What this is</a><a href="#who">Who runs this</a>
       <a href="#stages">Three stages</a><a href="#stations">The 21 stations</a>
-      <a href="#wait">Why it takes months?</a><a href="#fields">Who has registered</a>
+      <a href="#wait">Why it takes months</a><a href="#fields">Who has registered</a>
       <a href="#run">How it is run</a><a href="#questions">Questions</a>
       <a href="#register">Register</a>
     </div>
@@ -1055,7 +1062,7 @@ Registration is anonymous and free.">
 <section id="wait">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Why does it take months?</h2>
+      <h2>Why it takes months</h2>
       <p class="big">A team cannot form until enough people share a keyword. Until then, your
       entry sits in the pool and nothing visible happens. This is how the matching works, and it is
       not a sign you have been forgotten.</p>
