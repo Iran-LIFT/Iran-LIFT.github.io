@@ -901,14 +901,56 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
   rotate:45deg;margin-inline-start:9px;translate:0 -2px}
 .rail-sections:hover{color:var(--graphite)}
 .cta-sm{padding:10px 16px;min-block-size:40px;font-size:.94rem;flex:none}
-@media (max-width:560px){.cta-sm{padding:10px 13px}}
+/* Narrow bar: the menu button and the form button are what the bar is for, so
+   the position readout yields first. Below 420px everything tightens again. */
+@media (max-width:640px){
+  .rail-sections{display:none}
+  .cta-sm{padding:10px 13px;font-size:.88rem}
+}
+@media (max-width:420px){
+  .railbar-in{gap:8px}
+  .mark-sm{font-size:.95rem}
+  .cta-sm{padding:9px 10px;font-size:.8rem}
+  .cta-sm .arw{inline-size:16px}
+  .rail-burger{inline-size:40px}
+}
+
+/* The menu button. Three ruled lines, because the whole page is ruled lines.
+   Opens the same menu as the position chip beside it. */
+.rail-burger{flex:none;background:none;border:1px solid var(--grid-major);
+  cursor:pointer;padding:0;inline-size:44px;block-size:40px;
+  display:inline-flex;align-items:center;justify-content:center;gap:0;
+  color:var(--graphite)}
+.rail-burger:hover{border-color:var(--recording);color:var(--recording)}
+.rail-burger .bars{inline-size:19px;block-size:13px;display:block}
+.rail-burger .bars line{stroke:currentColor;stroke-width:1.6;stroke-linecap:round;
+  transition:transform .22s ease,opacity .16s ease;transform-origin:center}
+.rail-burger[aria-expanded="true"] .bars .b1{transform:translateY(5.5px) rotate(45deg)}
+.rail-burger[aria-expanded="true"] .bars .b2{opacity:0}
+.rail-burger[aria-expanded="true"] .bars .b3{transform:translateY(-5.5px) rotate(-45deg)}
+.rail-burger .lbl{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.rail-burger .bars line{transition:none}}
+
 .rail-menu{border-block-start:1px solid var(--grid-major);background:var(--paper);
-  padding-block:10px 14px}
+  padding-block:14px 18px;max-block-size:calc(100dvh - 58px);overflow-y:auto}
 .rail-menu[hidden]{display:none}
-.rail-menu .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
-  gap:2px 20px}
-.rail-menu a{font-size:.94rem;text-decoration:none;color:var(--annotation);padding:7px 0}
+.rail-menu .wrap{display:grid;gap:18px clamp(24px,5vw,64px);
+  grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media (max-width:720px){.rail-menu .wrap{grid-template-columns:1fr;gap:14px 0}}
+.rail-group>.mono{color:var(--annotation);margin:0 0 6px;
+  padding-block-end:6px;border-block-end:1px solid var(--grid-major)}
+.rail-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));
+  gap:0 20px}
+.rail-menu a{font-size:.94rem;text-decoration:none;color:var(--annotation);
+  padding:8px 0;display:block}
 .rail-menu a:hover{color:var(--recording)}
+.rail-menu .rail-div{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.rail-menu .rail-div .st{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;
+  text-transform:uppercase;flex:none}
+.rail-menu .rail-div.on{color:var(--graphite)}
+.rail-menu .rail-div.on .st{color:var(--recording)}
+.rail-menu a[aria-current="page"]{color:var(--recording)}
 
 /* ---------- who runs this ---------- */
 .idcard{display:grid;grid-template-columns:7.2rem minmax(0,1fr);gap:9px 18px;margin:0}
@@ -1042,7 +1084,7 @@ footer p{max-width:66ch}
 """
 
 JS = r"""
-var CUR = 5;
+var CUR = __CUR__;   /* substituted from CURRENT at build time */
 
 // Measure the trace so the draw-on covers exactly its own length.
 (function(){
@@ -1095,21 +1137,40 @@ var CUR = 5;
   frame();
 })();
 
-// Sticky bar: appears past the hero, tracks the section you are in.
+// Sticky bar: appears past the first screen, tracks where you are, and opens the
+// menu from either control. On a division page the label is fixed to that
+// division and its station, so scrolling does not overwrite it.
 (function(){
   var bar=document.getElementById('railbar'); if(!bar) return;
-  var hero=document.querySelector('.hero'), where=document.getElementById('railWhere'),
-      tog=document.getElementById('railToggle'), menu=document.getElementById('railMenu');
+  var head=document.querySelector('.hero') || document.querySelector('.dpage-head');
+  if(!head) return;
+  var where=document.getElementById('railWhere'),
+      menu=document.getElementById('railMenu'),
+      tog=document.getElementById('railToggle'),
+      burg=document.getElementById('railBurger'),
+      fixed=bar.hasAttribute('data-fixed'),
+      ctrls=[tog,burg].filter(Boolean);
   var secs=[].slice.call(document.querySelectorAll('main section[id]'));
-  function close(){ menu.hidden=true; tog.setAttribute('aria-expanded','false'); }
-  tog.addEventListener('click',function(){
-    var open=menu.hidden; menu.hidden=!open; tog.setAttribute('aria-expanded',String(open));});
-  menu.addEventListener('click',function(e){ if(e.target.tagName==='A') close(); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+
+  function setOpen(open){
+    menu.hidden=!open;
+    ctrls.forEach(function(c){ c.setAttribute('aria-expanded',String(open)); });
+  }
+  function close(){ setOpen(false); }
+  ctrls.forEach(function(c){
+    c.addEventListener('click',function(){ setOpen(menu.hidden); });
+  });
+  menu.addEventListener('click',function(e){ if(e.target.closest('a')) close(); });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && !menu.hidden){ close(); (burg||tog).focus(); } });
+  // a click outside the bar closes it
+  document.addEventListener('click',function(e){
+    if(!menu.hidden && !bar.contains(e.target)) close(); });
+
   function onScroll(){
-    var past=window.scrollY > hero.offsetTop+hero.offsetHeight-80;
+    var past=window.scrollY > head.offsetTop+head.offsetHeight-80;
     if(past===bar.hidden){ bar.hidden=!past; if(!past) close(); }
-    if(!past) return;
+    if(!past || fixed) return;
     var y=window.scrollY+140, cur=null;
     for(var i=0;i<secs.length;i++){ if(secs[i].offsetTop<=y) cur=secs[i]; }
     if(cur){ var h=cur.querySelector('h2');
@@ -1165,6 +1226,63 @@ the verdict, and DESIGN.md
 -->"""
 
 
+SECTIONS = [("what", "What this is"), ("who", "Who runs this"),
+            ("divisions", "The five divisions"), ("stages", "Three stages"),
+            ("stations", "The 21 stations"), ("wait", "Why it takes months"),
+            ("fields", "Who has registered"), ("run", "How it is run"),
+            ("questions", "Questions"), ("register", "Register")]
+
+BURGER = ('<svg class="bars" viewBox="0 0 19 13" aria-hidden="true" focusable="false">'
+          '<line class="b1" x1="1" y1="1" x2="18" y2="1"/>'
+          '<line class="b2" x1="1" y1="6.5" x2="18" y2="6.5"/>'
+          '<line class="b3" x1="1" y1="12" x2="18" y2="12"/></svg>')
+
+
+def railbar(where, home, dirp, here_key=None):
+    """The sticky bar, shared by every page.
+
+    home  path prefix back to the home page: "" on index, "../" on a division page
+    dirp  path prefix to the division pages: "divisions/" on index, "" inside it
+
+    Two controls open one menu: the position chip, which also says where you are,
+    and the menu button beside it. Both stay in sync."""
+    secs = "".join(f'<a href="{home}#{sid}">{label}</a>' for sid, label in SECTIONS)
+    divs = []
+    for d in DIVISIONS:
+        st = f'Station {d["station"]}' if d["station"] else "Forming"
+        cur = ' aria-current="page"' if here_key == d["key"] else ""
+        on = " on" if d["station"] else ""
+        divs.append(f'<a class="rail-div{on}" href="{dirp}{d["key"]}.html"{cur}>'
+                    f'<span>{d["short"]}</span><span class="st">{st}</span></a>')
+    fixed = ' data-fixed="1"' if here_key else ''
+    return f'''<div class="railbar" id="railbar" hidden{fixed}>
+  <div class="wrap railbar-in">
+    <a class="mark mark-sm" href="{home or './'}"><span class="ir">Iran</span><span
+      class="l">L</span><span class="i">I</span><span class="f">F</span><span class="t">T</span></a>
+    <button class="rail-sections mono" id="railToggle" aria-expanded="false"
+            aria-controls="railMenu">
+      <span id="railWhere">{where}</span>
+    </button>
+    <button class="rail-burger" id="railBurger" aria-expanded="false" aria-controls="railMenu">
+      {BURGER}<span class="lbl">Menu</span>
+    </button>
+    <a class="cta cta-sm" href="{FORM}" target="_blank" rel="noopener noreferrer">{CTA_LABEL} {ARROW}</a>
+  </div>
+  <nav class="rail-menu" id="railMenu" hidden aria-label="Site">
+    <div class="wrap">
+      <div class="rail-group">
+        <p class="mono">On the home page</p>
+        <div class="rail-links">{secs}</div>
+      </div>
+      <div class="rail-group">
+        <p class="mono">Divisions</p>
+        <div>{''.join(divs)}</div>
+      </div>
+    </div>
+  </nav>
+</div>'''
+
+
 def person_block(p, role_label):
     """One leadership slot. Filled or vacant, the slot is always drawn — that is
     how each division shows it carries its own people."""
@@ -1197,6 +1315,8 @@ def division_page(d, draft_banner):
 
     state = (f'Station {d["station"]} &middot; recording'
              if d["station"] else "Forming &middot; not yet recording")
+    bar_where = (f'{d["short"]} &middot; Station {d["station"]}'
+                 if d["station"] else f'{d["short"]} &middot; Forming')
     station_stat = (f'<p class="v">{d["station"]}</p><p class="k mono">of 21 stations</p>'
                     if d["station"] else
                     '<p class="v">&mdash;</p><p class="k mono">no station yet</p>')
@@ -1258,6 +1378,8 @@ stations of Stage 1.">
 {CONTRACT}
 
 {draft_banner}
+
+{railbar(bar_where, "../", "", here_key=d["key"])}
 
 <header class="masthead" id="top">
   <div class="wrap">
@@ -1369,6 +1491,8 @@ stations of Stage 1.">
     correspondence &mdash; <a href="../#divisions">see all five</a>.</p>
   </div>
 </footer>
+
+<script src="../site.js"></script>
 </body>
 </html>
 '''
@@ -1401,9 +1525,14 @@ def build():
         f'''<div{' class="warn"' if i == 1 else ''}><h3>{t}</h3><p>{d}</p></div>'''
         for i, (t, d) in enumerate(PRINCIPLES))
 
-    # One stylesheet, shared by the home page and every division page. Same-origin,
-    # so the promise that the site makes no third-party request still holds.
+    # One stylesheet and one script, shared by the home page and every division
+    # page. Same-origin, so the promise that the site makes no third-party
+    # request still holds.
     (HERE / "site.css").write_text(CSS, encoding="utf-8")
+    js = JS.replace("__CUR__", str(CURRENT))
+    if "__CUR__" in js:
+        raise SystemExit("CURRENT was not substituted into the script")
+    (HERE / "site.js").write_text(js, encoding="utf-8")
 
     doc = f'''<!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -1423,25 +1552,7 @@ Registration is anonymous and free.">
 
 {draft_banner}
 
-<div class="railbar" id="railbar" hidden>
-  <div class="wrap railbar-in">
-    <a class="mark mark-sm" href="#top"><span class="ir">Iran</span><span class="l">L</span><span class="i">I</span><span class="f">F</span><span class="t">T</span></a>
-    <button class="rail-sections mono" id="railToggle" aria-expanded="false" aria-controls="railMenu">
-      <span id="railWhere">Station {CURRENT} &middot; now</span>
-    </button>
-    <a class="cta cta-sm" href="{FORM}" target="_blank" rel="noopener noreferrer">{CTA_LABEL} {ARROW}</a>
-  </div>
-  <nav class="rail-menu" id="railMenu" hidden aria-label="Sections">
-    <div class="wrap">
-      <a href="#what">What this is</a><a href="#who">Who runs this</a>
-      <a href="#divisions">The five divisions</a>
-      <a href="#stages">Three stages</a><a href="#stations">The 21 stations</a>
-      <a href="#wait">Why it takes months</a><a href="#fields">Who has registered</a>
-      <a href="#run">How it is run</a><a href="#questions">Questions</a>
-      <a href="#register">Register</a>
-    </div>
-  </nav>
-</div>
+{railbar(f"Station {CURRENT} &middot; now", "", "divisions/")}
 
 <header class="masthead" id="top">
   <div class="wrap">
@@ -1753,7 +1864,7 @@ Registration is anonymous and free.">
   </div>
 </footer>
 
-<script>{JS}</script>
+<script src="site.js"></script>
 </body>
 </html>
 '''
@@ -1767,6 +1878,7 @@ Registration is anonymous and free.">
         (dd / f"{d['key']}.html").write_text(page, encoding="utf-8")
         print(f"wrote {dd / (d['key'] + '.html')}  ({len(page)//1024} KB)")
     print(f"wrote {HERE / 'site.css'}  ({len(CSS)//1024} KB)")
+    print(f"wrote {HERE / 'site.js'}   ({len(js)//1024} KB)")
 
 
 if __name__ == "__main__":

@@ -23,16 +23,36 @@ an oversight — the project's own stated policy is to keep its public surface s
 ## Files
 
 ```
-index.html    the home page (JS inlined, CSS in site.css)
+index.html    the home page
 divisions/    one page per division, generated from the same template
 site.css      the stylesheet, shared by every page
+site.js       the script, shared by every page
 build.py      the generator — EDIT THIS, not the HTML
 assets/       three stage emblems, stored as alpha masks and coloured by CSS
+              (generated — see Emblems below, do not hand-edit)
 fonts/        Archivo and Martian Mono, subset to the characters used
 .nojekyll     stops GitHub Pages running Jekyll over the files
 ```
 
-All HTML and `site.css` are generated. Any hand-edit is lost the next time anyone runs the build.
+All HTML, `site.css` and `site.js` are generated. Any hand-edit is lost the next time anyone
+runs the build.
+
+## Navigation
+
+Every page carries the same sticky bar, which appears once you scroll past the first screen:
+
+```
+[Iran LIFT]   [where you are]   [☰]   [Add your keywords →]
+```
+
+The position readout and the ☰ button open the same menu — the ten home-page sections on one
+side, the five divisions on the other, each with its station or *forming* status. On a division
+page the readout is fixed to that division (`Computing · Forming`) instead of tracking scroll,
+and the division you are on is marked `aria-current="page"`.
+
+Below 640px the position readout is hidden so the menu and form buttons always fit; the menu
+itself is unchanged. Menu contents come from `SECTIONS` and `DIVISIONS` — adding a division
+adds it to the menu on every page automatically.
 
 ## Divisions
 
@@ -74,6 +94,27 @@ one number and rerun.
 Longer content — the 21 stations, the three stages, the ten principles, the FAQ — is in plain
 Python lists in the same file, near the top.
 
+## Emblems
+
+The three stage emblems are **alpha masks, not pictures**. The site fills each mask with that
+stage's colour, so the artwork must be one flat ink on a near-white ground — no gradients, no
+shading, no background panel.
+
+They are generated, not hand-made:
+
+```
+source/icons/<name>_original.png   the artwork as delivered, full resolution
+source/icons/make-emblems.py       trims, squares, downscales, writes both copies
+source/icons/prompts/              the prompt that produced each figure
+assets/<name>.png                  the 400x400 result — regenerated, never edited
+```
+
+To swap an emblem: drop the new artwork in as `source/icons/<name>_original.png`, run
+`python3 make-emblems.py` from that folder, then rerun `build.py` in both site copies. The
+script strips the background to transparency, removes a generator watermark from the
+bottom-right corner, trims to the artwork, pads it square and restores the line weight lost to
+downscaling. Superseded artwork is kept in `source/icons/superseded-<date>/`.
+
 ## Publishing
 
 1. Open `build.py`, set `DRAFT = False`, run `python3 build.py`.
@@ -104,8 +145,12 @@ iPhone before this goes public, since much of the audience is on one.
 ## Credits
 
 Design and build: a chart-recorder readout — one ink trace across 21 stations, stopped where the
-project actually is. Type is Archivo and Martian Mono, both open source. The three stage emblems
-were generated for this project.
+project actually is. Type is Archivo and Martian Mono, both open source.
+
+The three stage emblems were generated for this project and replaced on 10 August 2026 with the
+current dotted-construction set — a Persepolis gateway for GoNDISHAPUR, a Simorgh in a graduated
+ring for Sci-MORGH, and Ibn Sina above an open book for AVICENNA. The prompt for each is kept in
+`source/icons/prompts/`.
 
 Content is taken from the Iran-LIFT invitation email of 1 March 2026 and the public Stage 1
 registration form. Nothing about any participant is published beyond the aggregate field chart.
