@@ -102,6 +102,139 @@ FIELDS = [
     ("Cybersecurity / Networks", 3.0),
 ]
 
+# --------------------------------------------------------------- divisions ---
+# Every division is the SAME dict shape. Slots left as None render as
+# "to be appointed" — which is how the pages show that each division carries its
+# own leadership and its own timeline rather than sharing one. To stand a
+# division up, fill in lead, info and station. Nothing else needs changing.
+#
+#   fields   exact strings from FIELDS. Validated below: every field must belong
+#            to exactly one division, so the shares always reconcile.
+#   station  the roadmap station this division has reached, or None if it has not
+#            started recording. Do not guess this — None is the honest default.
+#   lead     None until a real, consenting, named person exists.
+
+DIVISIONS = [
+    dict(key="life-health",
+         name="Life &amp; Health Sciences",
+         short="Life &amp; Health",
+         blurb="Biology, medicine, and everything between the bench and the clinic. "
+               "The largest division in the registry by a wide margin, and the first to "
+               "reach team size.",
+         fields=["Biology / Biomedical Sciences / Bioinformatics / Genetics",
+                 "Medicine / Clinical Research",
+                 "Biochemistry / Pharmacology / Toxicology",
+                 "Biomedical Engineering / Bioengineering / Biotechnology",
+                 "Public Health / Epidemiology",
+                 "Veterinary Medicine"],
+         station=CURRENT,
+         lead=dict(name="Dr. Ehsan Pashay Ahi",
+                   role="Division lead",
+                   note="Co-founder, Iran-LIFT",
+                   detail="Postdoctoral researcher, Institute of Biomedicine, University "
+                          "of Turku, Finland. Previously University of Helsinki.",
+                   verify="https://orcid.org/0000-0002-6528-1187",
+                   verify_label="orcid.org/0000-0002-6528-1187",
+                   email="ehsan.pashayahi@helsinki.fi"),
+         info=dict(name="Shayan Jalali",
+                   role="Information manager",
+                   note="",
+                   detail="Bioinformatics and computational biology.",
+                   verify="", verify_label="", email=""),
+         note=""),
+
+    dict(key="engineering",
+         name="Engineering &amp; Technology",
+         short="Engineering",
+         blurb="The built and moving world: structures, machines, circuits, control "
+               "systems and flight.",
+         fields=["Electrical &amp; Computer Engineering",
+                 "Civil Engineering",
+                 "Mechanical Engineering",
+                 "Robotics / Control / Mechatronics",
+                 "Aerospace / Space Systems"],
+         station=None, lead=None, info=None, note=""),
+
+    dict(key="physical-sciences",
+         name="Physical Sciences &amp; Mathematics",
+         short="Physical Sciences",
+         blurb="Matter and measurement: chemistry, materials, physics and the "
+               "mathematics underneath all of it.",
+         fields=["Chemistry / Chemical Engineering",
+                 "Materials Science / Nanotechnology",
+                 "Mathematics / Statistics",
+                 "Physics / Astronomy"],
+         station=None, lead=None, info=None, note=""),
+
+    dict(key="computing",
+         name="Computing &amp; Data",
+         short="Computing",
+         blurb="Software, machine learning, and the security of the networks the rest "
+               "of the work runs on.",
+         fields=["Computer Science / Software Engineering",
+                 "Data Science / AI / Machine Learning",
+                 "Cybersecurity / Networks"],
+         station=None, lead=None, info=None,
+         note="Cybersecurity and networks appears in the March 2026 distribution but is "
+              "not one of the twenty options on the registration form; those registrants "
+              "entered it themselves."),
+
+    dict(key="earth-energy",
+         name="Earth, Environment &amp; Energy",
+         short="Earth &amp; Energy",
+         blurb="Climate, the environment, and how energy is generated and carried.",
+         fields=["Earth / Environmental Sciences",
+                 "Energy Systems / Renewable Energy"],
+         station=None, lead=None, info=None, note=""),
+]
+
+
+def _check_divisions():
+    """Every field belongs to exactly one division, and the shares reconcile.
+    A build that would publish a wrong number fails here instead."""
+    known = {n for n, _ in FIELDS}
+    seen = {}
+    for d in DIVISIONS:
+        for f in d["fields"]:
+            if f not in known:
+                raise SystemExit(f"division {d['key']}: unknown field {f!r}")
+            if f in seen:
+                raise SystemExit(f"field {f!r} is in both {seen[f]} and {d['key']}")
+            seen[f] = d["key"]
+    missing = known - set(seen)
+    if missing:
+        raise SystemExit(f"fields in no division: {sorted(missing)}")
+    total = round(sum(p for _, p in FIELDS), 1)
+    parts = round(sum(div_share(d) for d in DIVISIONS), 1)
+    if abs(total - parts) > 0.05:
+        raise SystemExit(f"division shares {parts} do not sum to field total {total}")
+
+
+def div_share(d):
+    """Combined share of the registry held by a division's fields."""
+    pct = dict(FIELDS)
+    return round(sum(pct[f] for f in d["fields"]), 1)
+
+
+def div_fields(d):
+    """A division's fields, largest first, as (name, share) pairs."""
+    pct = dict(FIELDS)
+    return sorted(((f, pct[f]) for f in d["fields"]), key=lambda x: -x[1])
+
+
+def div_of(field):
+    """The division a field belongs to."""
+    for d in DIVISIONS:
+        if field in d["fields"]:
+            return d
+    return None
+
+
+def div_status(d):
+    """recording once a station is claimed, forming until then."""
+    return "recording" if d["station"] else "forming"
+
+
 STAGES = [
     dict(n="1", key="gondishapur", label="GoNDISHAPUR", state="recording",
          state_label="Recording now",
@@ -232,6 +365,85 @@ def stage_channels():
      aria-label="Three stages as three channels on one axis: stage one recorded, stage two not yet recorded, stage three projected.">
   {''.join(out)}
 </svg>'''
+
+
+def division_channels():
+    """Five divisions as five channels on one station axis.
+
+    Every lane spans the same twenty-one stations. Only the division that has
+    actually reached a station carries ink; the rest are open, unrecorded paper.
+    Nothing here is asserted that the sources do not support."""
+    W, H = 1200.0, 304.0
+    x0, x1 = 300.0, 1030.0
+    right = 1184.0
+    top, gap = 46.0, 50.0
+    n = 21
+    xs = [x0 + (x1 - x0) * i / (n - 1) for i in range(n)]
+    out = []
+    for idx, d in enumerate(DIVISIONS):
+        y = top + gap * idx
+        rec = d["station"]
+        on = " on" if rec else ""
+        out.append(f'<line class="dlane" x1="{x0}" y1="{y}" x2="{x1}" y2="{y}"/>')
+        out.append(f'<text class="dlabel{on}" x="{x0-22:.0f}" y="{y+4:.0f}">{d["short"]}</text>')
+        if rec:
+            px = xs[rec - 1]
+            out.append(f'<path class="dchan" d="M {x0:.1f} {y} L {px:.1f} {y}"/>')
+            out.append(f'<circle class="dpen" cx="{px:.1f}" cy="{y}" r="6"/>')
+            out.append(f'<text class="dstate on" x="{right}" y="{y+4:.0f}">Station {rec}</text>')
+        else:
+            out.append(f'<text class="dstate" x="{right}" y="{y+4:.0f}">Forming</text>')
+
+    axis_y = top + gap * len(DIVISIONS) - 16
+    ticks, nums = [], []
+    for i in range(n):
+        ticks.append(f'<line class="dtick" x1="{xs[i]:.1f}" y1="{axis_y}" '
+                     f'x2="{xs[i]:.1f}" y2="{axis_y+7:.0f}"/>')
+        if i % 4 == 0 or i == n - 1:
+            nums.append(f'<text class="dnum" x="{xs[i]:.1f}" y="{axis_y+24:.0f}">{i+1}</text>')
+
+    labels = " and ".join([", ".join(d["short"].replace("&amp;", "and")
+                                     for d in DIVISIONS[:-1]),
+                           DIVISIONS[-1]["short"].replace("&amp;", "and")])
+    lead = next((d for d in DIVISIONS if d["station"]), None)
+    said = (f'{lead["short"].replace("&amp;", "and")} has reached station {word(lead["station"])}; '
+            'the others have not started recording.') if lead else ''
+    return f'''<svg class="dchans" viewBox="0 0 {W:.0f} {H:.0f}" role="img"
+     aria-label="Five divisions as five channels across the same twenty-one stations: {labels}. {said}">
+  {''.join(out)}
+  <line class="dlane" x1="{x0}" y1="{axis_y}" x2="{x1}" y2="{axis_y}"/>
+  {''.join(ticks)}
+  {''.join(nums)}
+  <text class="dnum axis-cap" x="{x0-22:.0f}" y="{axis_y+24:.0f}">Stations</text>
+</svg>'''
+
+
+def division_cards():
+    """One card per division, identical slots throughout. The repetition is the
+    point: five divisions, five leaderships, five timelines."""
+    out = []
+    for d in DIVISIONS:
+        st = div_status(d)
+        lead = d["lead"]
+        info = d["info"]
+        fl = div_fields(d)
+        state = (f'Station {d["station"]} &middot; recording' if d["station"] else "Forming")
+        lead_row = (f'<dd><b>{lead["name"]}</b><span class="dnote">{lead["note"]}</span></dd>'
+                    if lead else '<dd class="open">To be appointed</dd>')
+        info_row = (f'<dd><b>{info["name"]}</b></dd>'
+                    if info else '<dd class="open">To be appointed</dd>')
+        out.append(f'''<article class="divcard divcard--{st}">
+        <p class="mono divstate">{state}</p>
+        <h3><a href="divisions/{d['key']}.html">{d['name']}</a></h3>
+        <p class="divshare"><span class="num">{div_share(d):.1f}</span><span class="pc">%</span>
+          <span class="mono">of the registry</span><span class="mono">{len(fl)} fields</span></p>
+        <dl class="divroles">
+          <dt class="mono">Division lead</dt>{lead_row}
+          <dt class="mono">Information manager</dt>{info_row}
+        </dl>
+        <p class="divmore"><a href="divisions/{d['key']}.html">Open division {ARROW}</a></p>
+      </article>''')
+    return "\n".join(out)
 
 
 def spectrum():
@@ -445,6 +657,10 @@ section{padding-block:clamp(72px,10vw,128px)}
   border:0;transition:background .18s ease,translate .18s ease}
 .cta:hover{background:#0B6A3F;translate:0 -1px}
 .cta:active{translate:0 0}
+.arw{inline-size:20px;block-size:10px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  transition:translate .2s ease}
+a:hover>.arw{translate:3px 0}
 .cta .arw{inline-size:22px;block-size:11px;flex:none;fill:none;stroke:currentColor;
   stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:translate .18s ease}
 .cta:hover .arw{translate:4px 0}
@@ -473,6 +689,89 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .chan-label{font-family:var(--mono);font-size:12px;letter-spacing:.09em;
   text-anchor:end;fill:var(--graphite)}
 @media (max-width:700px){.channels{display:none}}
+
+/* ---------- divisions ---------- */
+/* Five channels on one axis. Every lane spans the same twenty-one stations;
+   only a division that has reached one carries ink. */
+.dchans{width:100%;height:auto;display:block;margin-block:0 clamp(30px,4.4vw,46px)}
+.dlane{stroke:var(--grid-major);stroke-width:1}
+.dchan{fill:none;stroke:var(--recording);stroke-width:3;stroke-linecap:round}
+.dpen{fill:var(--recording)}
+.dlabel{font-family:var(--mono);font-size:12px;letter-spacing:.09em;
+  text-anchor:end;fill:var(--annotation)}
+.dlabel.on{fill:var(--graphite)}
+.dstate{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  text-anchor:end;fill:var(--annotation);text-transform:uppercase}
+.dstate.on{fill:var(--recording)}
+.dtick{stroke:var(--grid-major);stroke-width:1}
+.dnum{font-family:var(--mono);font-size:10.5px;fill:var(--annotation);
+  text-anchor:middle;letter-spacing:.04em}
+.dnum.axis-cap{text-anchor:end;text-transform:uppercase;letter-spacing:.1em}
+@media (max-width:760px){.dchans{display:none}}
+
+.divgrid{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
+.divcard{padding-block:clamp(22px,3vw,30px);
+  border-block-end:1px solid var(--grid-major);
+  display:grid;grid-template-columns:minmax(0,1.1fr) max-content minmax(0,1.5fr) max-content;
+  gap:8px clamp(18px,2.4vw,36px);align-items:start}
+@media (max-width:1120px){
+  .divcard{grid-template-columns:minmax(0,1fr) max-content minmax(0,1.4fr);row-gap:16px}
+  .divmore{grid-column:1/-1}}
+@media (max-width:820px){.divcard{grid-template-columns:1fr;gap:14px 0}
+  .divmore{grid-column:auto}}
+.divstate{color:var(--annotation);grid-column:1/-1;margin:0}
+.divcard--recording .divstate{color:var(--recording)}
+.divcard h3{margin:0;font-size:clamp(1.16rem,1.75vw,1.38rem);font-stretch:108%}
+.divcard h3 a{text-decoration:none;background-image:linear-gradient(var(--grid-major),var(--grid-major));
+  background-size:100% 1px;background-repeat:no-repeat;background-position:0 100%}
+.divcard h3 a:hover{background-image:linear-gradient(var(--recording),var(--recording))}
+.divshare{margin:0}
+.divshare .num{font-family:var(--mono);font-size:1.45rem;font-weight:500;
+  color:var(--graphite);letter-spacing:-.01em}
+.divshare .pc{font-family:var(--mono);font-size:.8rem;color:var(--annotation)}
+.divshare .mono{color:var(--annotation);display:block;white-space:nowrap}
+.divroles{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);
+  gap:6px 14px;align-content:start;font-size:.94rem}
+.divroles dt{color:var(--annotation);padding-block-start:3px}
+.divroles dd{margin:0}
+.divroles .dnote{display:block;color:var(--annotation);font-size:.86rem}
+.divroles .open{color:var(--annotation);font-style:italic}
+.divmore{margin:0;align-self:center;white-space:nowrap}
+.divmore a{font-family:var(--mono);font-size:.72rem;letter-spacing:.11em;
+  text-transform:uppercase;text-decoration:none;color:var(--recording);
+  display:inline-flex;align-items:center;gap:8px}
+.divmore a:hover{text-decoration:underline}
+@media (max-width:900px){.divmore{align-self:start}}
+
+/* ---------- division page ---------- */
+.dpage-head{padding-block:clamp(26px,3.6vw,44px) clamp(30px,4.4vw,52px)}
+.crumb{margin:0 0 clamp(14px,2vw,20px);color:var(--annotation)}
+.crumb a{color:var(--annotation)}
+.dpage-state{margin:0 0 12px;color:var(--annotation)}
+.dpage-state.on{color:var(--recording)}
+.dstats{display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,64px);margin-block:clamp(22px,3vw,32px) 0;
+  padding-block-start:clamp(20px,2.6vw,26px);border-block-start:1px solid var(--grid-major)}
+.dstat p{margin:0}
+.dstat .v{font-family:var(--mono);font-size:1.6rem;font-weight:500;line-height:1.2}
+.dstat .k{color:var(--annotation)}
+.people{display:grid;gap:clamp(20px,3vw,28px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.person{padding-block-start:clamp(18px,2.4vw,24px);border-block-start:1px solid var(--grid-major)}
+.person .mono{color:var(--annotation)}
+.person h3{margin-block:8px 6px}
+.person .vacant{color:var(--annotation);font-style:italic}
+.person p{font-size:.94rem;margin-block:0 8px}
+.dfields{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
+.dfield{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+  padding-block:14px;border-block-end:1px solid var(--grid-minor)}
+.dfield span:last-child{font-family:var(--mono);font-size:.86rem;color:var(--annotation);
+  flex:none}
+.otherdivs{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0;padding:0;list-style:none}
+.otherdivs a{font-family:var(--mono);font-size:.72rem;letter-spacing:.11em;
+  text-transform:uppercase;text-decoration:none;padding:9px 14px;
+  border:1px solid var(--grid-major);display:inline-block}
+.otherdivs a:hover{border-color:var(--recording);color:var(--recording)}
+.otherdivs .here a{border-color:var(--recording);color:var(--recording)}
 
 .stages{display:grid;gap:clamp(30px,4vw,44px)}
 .stage{display:grid;grid-template-columns:244px minmax(0,1fr);
@@ -866,7 +1165,217 @@ the verdict, and DESIGN.md
 -->"""
 
 
+def person_block(p, role_label):
+    """One leadership slot. Filled or vacant, the slot is always drawn — that is
+    how each division shows it carries its own people."""
+    if not p:
+        return f'''<div class="person">
+        <p class="mono">{role_label}</p>
+        <h3 class="vacant">To be appointed</h3>
+        <p>This division names its own {role_label.lower()}. Researchers working in these
+        fields who are willing to take the role can say so when they register.</p>
+      </div>'''
+    verify = (f'<p><a href="{p["verify"]}" target="_blank" rel="noopener noreferrer">'
+              f'{p["verify_label"]}</a></p>') if p.get("verify") else ""
+    email = (f'<p><a href="mailto:{p["email"]}">{p["email"]}</a></p>') if p.get("email") else ""
+    note = f'<p class="mono">{p["note"]}</p>' if p.get("note") else ""
+    return f'''<div class="person">
+        <p class="mono">{role_label}</p>
+        <h3>{p["name"]}</h3>
+        {note}
+        <p>{p["detail"]}</p>
+        {verify}{email}
+      </div>'''
+
+
+def division_page(d, draft_banner):
+    """One division page, from the same template for all five."""
+    robots = "noindex,nofollow" if DRAFT else "index,follow"
+    st = div_status(d)
+    fl = div_fields(d)
+    plain = d["name"].replace("&amp;", "and")
+
+    state = (f'Station {d["station"]} &middot; recording'
+             if d["station"] else "Forming &middot; not yet recording")
+    station_stat = (f'<p class="v">{d["station"]}</p><p class="k mono">of 21 stations</p>'
+                    if d["station"] else
+                    '<p class="v">&mdash;</p><p class="k mono">no station yet</p>')
+
+    fields_html = "\n".join(
+        f'<div class="dfield"><span>{name}</span><span>{pct:.1f}%</span></div>'
+        for name, pct in fl)
+
+    HERE_CLS = ' class="here"'
+    others = "\n".join(
+        f'<li{HERE_CLS if o["key"] == d["key"] else ""}>'
+        f'<a href="{o["key"]}.html">{o["short"]}</a></li>' for o in DIVISIONS)
+
+    if d["station"]:
+        run = (f'''<p class="big">This division is at station {word(d["station"])} of the
+      twenty-one that make up Stage&nbsp;1. Its teams are being formed now.</p>
+      <p>Stations one to {word(CURRENT)} are run by the co-founders. From station
+      {word(CURRENT + 1)} onward each team runs itself: it chooses its own question, assigns its
+      own tasks, and decides authorship by contribution. The division lead supports that work,
+      and does not do it for them.</p>''')
+    else:
+        run = (f'''<p class="big">This division has not started recording. Its fields are still
+      gathering keywords, and no team has reached the size needed to form.</p>
+      <p>A team forms when three to ten people share a keyword cluster, at least one of them is
+      willing to lead, and at least three hold a current academic affiliation. When these fields
+      reach that point, this division names its own lead and begins its own run through the
+      twenty-one stations &mdash; on its own timing, not anyone else&rsquo;s.</p>''')
+
+    contact = ""
+    if d["lead"] and d["lead"].get("email"):
+        contact = f'''<p class="big">Questions about {plain} go to this division.</p>
+      <p><a href="mailto:{d["lead"]["email"]}">{d["lead"]["email"]}</a> &mdash;
+      {d["lead"]["name"]}, division lead.</p>
+      <p class="small-note">Work in a different field? Each division answers its own
+      correspondence. Pick the one your work falls in from the list below.</p>'''
+    else:
+        contact = '''<p class="big">This division has not yet named a lead, so it has no
+      contact address of its own.</p>
+      <p class="small-note">If your work is in these fields, register and say that you are
+      willing to lead. The role belongs to someone working in this division, not to another
+      one.</p>'''
+
+    note = f'<p class="caption">{d["note"]}</p>' if d.get("note") else ""
+
+    return f'''<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{plain} &mdash; Iran-LIFT</title>
+<meta name="description" content="The {plain} division of Iran-LIFT: {div_share(d):.1f}% of the
+registry across {len(fl)} STEM fields, with its own lead and its own position on the twenty-one
+stations of Stage 1.">
+<meta name="robots" content="{robots}">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+{CONTRACT}
+
+{draft_banner}
+
+<header class="masthead" id="top">
+  <div class="wrap">
+    <a class="mark" href="../"><span class="ir">Iran</span><span class="l">L</span><span
+      class="i">I</span><span class="f">F</span><span class="t">T</span></a>
+  </div>
+</header>
+
+<main>
+<section class="dpage-head">
+  <div class="wrap">
+    <p class="crumb mono"><a href="../">Iran-LIFT</a> &middot;
+      <a href="../#divisions">Divisions</a></p>
+    <p class="dpage-state mono{' on' if d['station'] else ''}">{state}</p>
+    <h1>{d['name']}</h1>
+    <p class="lede">{d['blurb']}</p>
+    <div class="dstats">
+      <div class="dstat"><p class="v">{div_share(d):.1f}%</p>
+        <p class="k mono">of the registry</p></div>
+      <div class="dstat"><p class="v">{len(fl)}</p><p class="k mono">STEM fields</p></div>
+      <div class="dstat">{station_stat}</div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head"><h2>Who runs this division</h2></div>
+    <div class="people">
+      {person_block(d["lead"], "Division lead")}
+      {person_block(d["info"], "Information manager")}
+    </div>
+    <p class="small-note">Members are never listed. The registry publishes no names, no
+    institutions and no totals, and it never has &mdash; only the people who have taken a
+    published role appear here.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section>
+  <div class="wrap lead-2col">
+    <h2>How this division works</h2>
+    <div>{run}
+      <p class="small-note"><a href="../#stations">See all twenty-one stations {ARROW}</a></p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Fields in this division</h2>
+      <p class="big">These are the options on the registration form that belong here, with
+      each field&rsquo;s share of the whole registry as of {SNAPSHOT}.</p>
+    </div>
+    <div class="dfields">
+      {fields_html}
+    </div>
+    <p class="caption">Together, {div_share(d):.1f}% of everyone registered so far. Shares are a
+    moving snapshot, not a final figure.</p>
+    {note}
+  </div>
+</section>
+
+<hr class="rule">
+
+<section>
+  <div class="wrap lead-2col">
+    <h2>Contact</h2>
+    <div>{contact}</div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head"><h2>The other divisions</h2></div>
+    <ul class="otherdivs">
+      {others}
+    </ul>
+  </div>
+</section>
+
+<section class="register">
+  <div class="wrap">
+    <div class="sec-head"><h2>Register</h2></div>
+    <p class="big">Enter your field and five to seven keywords. Anonymous, free, no account.
+    When enough people share your keywords, a team forms.</p>
+    <p style="margin-block:clamp(26px,3.4vw,34px) 0">
+      <a class="cta" href="{FORM}" target="_blank" rel="noopener noreferrer">
+        {CTA_LABEL} {ARROW}</a></p>
+    <p class="dest">{FORM.replace('https://', '')}</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Iran-LIFT</b>. Link Iranian scientists worldwide (GoNDISHAPUR); Ignite output
+    and funding (Sci-MORGH); Form Top-tier hubs in Iran (AVICENNA).</p>
+    <p style="margin-block-start:14px">A non-profit, community-benefit initiative. Not affiliated
+    with any government or state programme. Each division is run separately and answers its own
+    correspondence &mdash; <a href="../#divisions">see all five</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
+'''
+
+
 def build():
+    _check_divisions()
     robots = "noindex,nofollow" if DRAFT else "index,follow"
     email_line = ('<p class="from-email">If you received our invitation email, sent '
                   f'{INVITE_DATE} from <b>ehsan.pashayahi@helsinki.fi</b>, this is the same '
@@ -892,7 +1401,10 @@ def build():
         f'''<div{' class="warn"' if i == 1 else ''}><h3>{t}</h3><p>{d}</p></div>'''
         for i, (t, d) in enumerate(PRINCIPLES))
 
-    css = CSS
+    # One stylesheet, shared by the home page and every division page. Same-origin,
+    # so the promise that the site makes no third-party request still holds.
+    (HERE / "site.css").write_text(CSS, encoding="utf-8")
+
     doc = f'''<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -904,7 +1416,7 @@ researchers worldwide into small collaboration pods that publish together. Stage
 Registration is anonymous and free.">
 <meta name="robots" content="{robots}">
 <meta name="referrer" content="no-referrer">
-<style>{css}</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 {CONTRACT}
@@ -922,6 +1434,7 @@ Registration is anonymous and free.">
   <nav class="rail-menu" id="railMenu" hidden aria-label="Sections">
     <div class="wrap">
       <a href="#what">What this is</a><a href="#who">Who runs this</a>
+      <a href="#divisions">The five divisions</a>
       <a href="#stages">Three stages</a><a href="#stations">The 21 stations</a>
       <a href="#wait">Why it takes months</a><a href="#fields">Who has registered</a>
       <a href="#run">How it is run</a><a href="#questions">Questions</a>
@@ -990,22 +1503,48 @@ Registration is anonymous and free.">
     <h2>Who runs this</h2>
     <div>
       <p class="big">Iran-LIFT was started by Iranian researchers working in Nordic and North
-      American universities. One co-founder has made the role public, and you can check him
-      yourself.</p>
+      American universities. The work is split into five divisions, and each division is run by
+      the people who work in it.</p>
+      <p>One co-founder has made his role public, and you can check him yourself. He leads the
+      Life&nbsp;&amp; Health Sciences division, and the questions he answers are the ones inside
+      it.</p>
       <dl class="idcard">
-        <dt class="mono">Name</dt><dd><b>Dr. Ehsan Pashay Ahi</b>, co-founder</dd>
+        <dt class="mono">Name</dt><dd><b>Dr. Ehsan Pashay Ahi</b></dd>
+        <dt class="mono">Role</dt><dd>Co-founder, Iran-LIFT &middot; Division lead,
+          <a href="divisions/life-health.html">Life&nbsp;&amp; Health Sciences</a></dd>
         <dt class="mono">Position</dt><dd>Postdoctoral researcher, Institute of Biomedicine,
           University of Turku, Finland. Previously University of Helsinki.</dd>
         <dt class="mono">Verify</dt><dd><a href="https://orcid.org/0000-0002-6528-1187"
           target="_blank" rel="noopener noreferrer">orcid.org/0000-0002-6528-1187</a> &mdash;
           his public research record, which lists Iran-LIFT under Service. Around 1,400
           citations, h-index 23, including work in PNAS.</dd>
-        <dt class="mono">Contact</dt><dd><a href="mailto:ehsan.pashayahi@helsinki.fi">ehsan.pashayahi@helsinki.fi</a></dd>
       </dl>
       <p class="small-note">Other co-founders exist but have not made their names public. That
       is deliberate: the same safety reasoning that lets you register anonymously applies to
-      the people organising it.</p>
+      the people organising it. Each division publishes its own leads as they take the role.</p>
     </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="divisions">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Five divisions, one axis</h2>
+      <p class="big">The twenty STEM fields on the registration form are grouped into five
+      divisions. Each has its own lead, its own members and its own position on the
+      twenty-one stations.</p>
+    </div>
+    {division_channels()}
+    <div class="divgrid">
+      {division_cards()}
+    </div>
+    <p class="caption">A division starts recording when its fields reach team size, which
+    happens at different times for each. Life&nbsp;&amp; Health Sciences holds
+    {div_share(DIVISIONS[0]):.1f}% of the registry and reached station {CURRENT} first. The rest
+    are still gathering keywords, and take the role of lead as researchers in those fields step
+    forward.</p>
   </div>
 </section>
 
@@ -1101,7 +1640,8 @@ Registration is anonymous and free.">
     field, not to 100%; the values sum to 100.1% after rounding. This is a moving snapshot, not
     a final figure. Life-science fields dominate, which is why researchers in biology,
     biomedicine, bioinformatics, genetics and omics are asked to register early &mdash; those
-    topics reach team size first.</p>
+    topics reach team size first. Every field above belongs to one of
+    <a href="#divisions">the five divisions</a>, each run by its own lead.</p>
   </div>
 </section>
 
@@ -1134,9 +1674,9 @@ Registration is anonymous and free.">
         a keyword, a team forms and you are contacted &mdash; but only if you chose to be
         contacted. This can take several months.</dd>
       <dt>Can I change my mind or withdraw?</dt>
-      <dd>Yes. Write to the address above and ask for your entry to be removed. If you
-        registered without giving any contact details, there is nothing tying the entry to you
-        in the first place.</dd>
+      <dd>Yes. Write to the lead of <a href="#divisions">the division your work falls in</a> and
+        ask for your entry to be removed. If you registered without giving any contact details,
+        there is nothing tying the entry to you in the first place.</dd>
       <dt>Why do you not publish how many people have registered?</dt>
       <dd>Because a total is a fact about a group of people, and this project publishes no
         facts about people. The share by field is the most that can be shown without saying
@@ -1147,7 +1687,12 @@ Registration is anonymous and free.">
         abroad with institutions inside Iran.</dd>
       <dt>I am not Iranian. Can I help?</dt>
       <dd>Yes. Non-Iranian colleagues are welcome as contributors on teams, and as mentors.
-        Write to the address above.</dd>
+        Write to the lead of <a href="#divisions">the division closest to your work</a>.</dd>
+
+      <dt>Who do I write to?</dt>
+      <dd>The lead of the division your field belongs to. Each of
+        <a href="#divisions">the five divisions</a> lists its own lead and its own contact, and
+        handles its own teams. A division that has not yet named a lead says so.</dd>
     </dl>
   </div>
 </section>
@@ -1167,9 +1712,9 @@ Registration is anonymous and free.">
         <p class="dest">{FORM.replace('https://', '')}</p>
         <p class="small-note" style="margin-block-start:12px">The form is hosted by Google,
         which is not reachable from every network. If it does not open, try another connection,
-        or write to the address below and register by email instead.</p>
+        or write to your division lead and register by email instead.</p>
         <p class="alt">Not Iranian, but want to support the research or mentor?
-          <a href="mailto:ehsan.pashayahi@helsinki.fi">Write to the co-founders.</a></p>
+          <a href="#divisions">Write to the lead of the relevant division.</a></p>
       </div>
       <ul class="honest" role="list">
         <li><span class="k">Identity</span><span>No name, no affiliation, no account.
@@ -1179,7 +1724,7 @@ Registration is anonymous and free.">
         <li><span class="k">Time</span><span>Matching can take <b>several months</b>. You will
           hear nothing until your keyword cluster reaches team size.</span></li>
         <li><span class="k">Contact</span><span>Only shared if you opt in, and visible only to
-          the co-founder working in your field.</span></li>
+          the lead of the division your field belongs to.</span></li>
         <li><span class="k">Governance</span><span><b>Diaspora-led and non-profit.</b>
           Not governmental, not political, no state affiliation, no funding from any
           government.</span></li>
@@ -1203,8 +1748,8 @@ Registration is anonymous and free.">
     <p><b>Iran-LIFT</b>. Link Iranian scientists worldwide (GoNDISHAPUR); Ignite output
     and funding (Sci-MORGH); Form Top-tier hubs in Iran (AVICENNA).</p>
     <p style="margin-block-start:14px">A non-profit, community-benefit initiative. Not affiliated
-    with any government or state programme. Contact:
-    <a href="mailto:ehsan.pashayahi@helsinki.fi">ehsan.pashayahi@helsinki.fi</a></p>
+    with any government or state programme. Each division is run separately and answers its own
+    correspondence &mdash; <a href="#divisions">find the division your work falls in</a>.</p>
   </div>
 </footer>
 
@@ -1214,6 +1759,14 @@ Registration is anonymous and free.">
 '''
     OUT.write_text(doc, encoding="utf-8")
     print(f"wrote {OUT}  ({len(doc)//1024} KB)")
+
+    dd = HERE / "divisions"
+    dd.mkdir(exist_ok=True)
+    for d in DIVISIONS:
+        page = division_page(d, draft_banner)
+        (dd / f"{d['key']}.html").write_text(page, encoding="utf-8")
+        print(f"wrote {dd / (d['key'] + '.html')}  ({len(page)//1024} KB)")
+    print(f"wrote {HERE / 'site.css'}  ({len(CSS)//1024} KB)")
 
 
 if __name__ == "__main__":
