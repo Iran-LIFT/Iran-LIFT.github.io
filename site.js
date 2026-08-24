@@ -53,8 +53,8 @@ var CUR = 5;   /* substituted from CURRENT at build time */
 })();
 
 // Sticky bar: appears past the first screen, tracks where you are, and opens the
-// menu from either control. On a division page the label is fixed to that
-// division and its station, so scrolling does not overwrite it.
+// menu from either control. A page that sets data-fixed keeps its own label
+// instead of tracking scroll.
 (function(){
   var bar=document.getElementById('railbar'); if(!bar) return;
   var head=document.querySelector('.hero') || document.querySelector('.dpage-head');
@@ -99,7 +99,7 @@ var CUR = 5;   /* substituted from CURRENT at build time */
   var pie=document.querySelector('.pie'); if(!pie) return;
   var slices=[].slice.call(pie.querySelectorAll('.slice'));
   var name=document.getElementById('ro-name'), pct=document.getElementById('ro-pct'),
-      rank=document.getElementById('ro-rank');
+      rank=document.getElementById('ro-rank'), box=document.getElementById('readout');
   function activate(el){
     if(!el) return;
     slices.forEach(function(s){ s.classList.toggle('is-active', s===el); });
@@ -108,6 +108,8 @@ var CUR = 5;   /* substituted from CURRENT at build time */
     pct.textContent=el.dataset.pct;
     var i=+el.dataset.rank;
     rank.textContent=(i===1?'Largest field \u00B7 ':'')+'rank '+i+' of '+slices.length;
+    // the readout takes the slice's own ink, so name and wedge always agree
+    if(box) box.classList.toggle('is-out',!el.classList.contains('slice--in'));
   }
   pie.addEventListener('pointerover',function(e){
     var t=e.target.closest('.slice'); if(t) activate(t);});
