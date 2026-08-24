@@ -607,10 +607,22 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
   -webkit-mask-image:var(--m);mask-image:var(--m);
   -webkit-mask-size:contain;mask-size:contain;
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  -webkit-mask-position:center;mask-position:center}
+  -webkit-mask-position:center;mask-position:center;
+  transform-origin:center;will-change:transform;
+  transition:transform .5s cubic-bezier(.16,1,.3,1),background-color .3s ease}
 .stage--recording .emblem{background:var(--recording)}
 .stage--unrecorded .emblem{background:var(--unrecorded)}
 .stage--projected .emblem{background:var(--projected)}
+/* The emblem leans in when the stage is under the pointer: a plate lifting off
+   the page, not an animation playing at you. Pointer devices only. */
+@media (hover:hover){
+  .stage:hover .emblem{transform:scale(1.06)}
+  .stage--unrecorded:hover .emblem{background:var(--graphite)}
+}
+@media (prefers-reduced-motion:reduce){
+  .emblem{transition:background-color .3s ease}
+  .stage:hover .emblem{transform:none}
+}
 @media (max-width:540px){
   .stage{grid-template-columns:1fr;gap:18px}
   .stage .emblem{inline-size:172px}
@@ -1130,7 +1142,7 @@ def build():
                   f'{INVITE_DATE} from <b>ehsan.pashayahi@helsinki.fi</b>, this is the same '
                   'project.</p>') if SHOW_EMAIL_LINE else ''
     draft_banner = ('<p class="draft">Draft: prepared for review by the Iran-LIFT '
-                    'co-founders. Not yet an official page.</p>') if DRAFT else ''
+                    'leaders. Not yet an official page.</p>') if DRAFT else ''
 
     stages_html = "\n".join(f'''<article class="stage stage--{s['state']}">
       <span class="emblem" role="img" aria-label="{s['label']} emblem"
@@ -1262,9 +1274,6 @@ and free.">
           <a href="#bio">Life&nbsp;&amp; Health Sciences</a></dd>
         <dt class="mono">Position</dt><dd>{INFO['detail']}</dd>
       </dl>
-      <p class="small-note">Other co-founders exist but have not made their names public. That
-      is deliberate: the same safety reasoning that lets you register anonymously applies to
-      the people organising it.</p>
     </div>
   </div>
 </section>
@@ -1276,16 +1285,11 @@ and free.">
     <div class="sec-head">
       <h2>Life&nbsp;&amp; Health Sciences</h2>
       <p class="big">This site is for the biological, biomedical and health fields of
-      Iran-LIFT &mdash; the largest group in the registry, and the first to reach team
-      size.</p>
+      Iran-LIFT, the largest group in the registry and the first to reach team size.</p>
     </div>
     <div class="dfields">
       {field_rows(bio_fields())}
     </div>
-    <p class="caption">Together, {bio_share():.1f}% of everyone registered so far, as of
-    {SNAPSHOT}. Shares are a moving snapshot, not a final figure. These fields are led by
-    {LEAD['name']}, with {INFO['name']} as information manager &mdash;
-    <a href="#who">both listed above</a>.</p>
   </div>
 </section>
 
@@ -1380,7 +1384,7 @@ and free.">
     <p class="caption">Relative share of participants by field, across the whole of Iran-LIFT.
     Bars are scaled to the largest field, not to 100%; the values sum to 100.1% after rounding.
     This is a moving snapshot, not a final figure. The fields drawn in green are the
-    <a href="#bio">life and health sciences</a> &mdash; together {bio_share():.1f}% of the
+    <a href="#bio">life and health sciences</a>. Together they hold {bio_share():.1f}% of the
     registry, which is why researchers in biology, biomedicine, bioinformatics, genetics and
     omics are asked to register early: those topics reach team size first.</p>
   </div>
@@ -1412,8 +1416,8 @@ and free.">
         Iran-LIFT, and it is not something an outsider can edit. The registration form names the same person.</dd>
       <dt>What happens after I submit?</dt>
       <dd>Nothing visible, for a while. Your keywords go into a pool. When enough people share
-        a keyword, a team forms and you are contacted &mdash; but only if you chose to be
-        contacted. This can take several months.</dd>
+        a keyword, a team forms and you are contacted, but only if you chose to be. This can
+        take several months.</dd>
       <dt>Can I change my mind or withdraw?</dt>
       <dd>Yes. Write to <a href="mailto:{LEAD['email']}">{LEAD['email']}</a> and ask for your
         entry to be removed. If you registered without giving any contact details, there is
@@ -1480,7 +1484,7 @@ and free.">
 
 <section class="close">
   <div class="wrap">
-    <blockquote>Iran&rsquo;s future will be written by those who show up &mdash; together.</blockquote>
+    <blockquote>Iran&rsquo;s future will be written by those who show up, together.</blockquote>
   </div>
 </section>
 </main>
