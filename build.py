@@ -26,7 +26,7 @@ FORM = "https://forms.gle/kgE7Gy7crEhZTTxu9"
 CTA_LABEL = "Add your keywords"   # the button text, used in all three places
 SHOW_EMAIL_LINE = False              # the "if you received our invitation email" line
 
-DRAFT = True      # flip to False on co-founder approval: drops the banner and allows indexing
+DRAFT = False     # flip to False on co-founder approval: drops the banner and allows indexing
 ARROW = ('<svg class="arw" viewBox="0 0 24 12" aria-hidden="true" focusable="false">'
          '<path d="M0 6h21M16 1l5 5-5 5"/></svg>')
 

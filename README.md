@@ -4,9 +4,15 @@ A static site for **Iran-LIFT**, a non-profit, diaspora-led network that matches
 researchers worldwide by their own research keywords, gathers them into small teams, and
 publishes together. Stage 1 is **GoNDISHAPUR**.
 
-> **Status: draft.** This page is prepared for review by the Iran-LIFT co-founders and is not
-> yet official. It ships with a visible draft banner and `noindex,nofollow`. See
-> *Publishing* below for the one line that changes both.
+> **This site is for Iran-LIFT's life and health science fields.** The project itself is
+> presented in full and unchanged — all three stages, all twenty-one stations, all twenty fields
+> in the registry figures. What the site claims for itself is narrower: the six biological,
+> biomedical and health fields, led by Dr. Ehsan Pashay Ahi with Shayan Jalali as information
+> manager. `BIO_FIELDS` in `build.py` is where that is set. The page does not discuss fields
+> outside it.
+
+> **Status: live.** Approved by the Iran-LIFT co-founders and released on 10 December 2026.
+> `DRAFT = False` in `build.py`: no draft banner, and the page is open to search engines.
 
 ---
 
@@ -23,8 +29,7 @@ an oversight — the project's own stated policy is to keep its public surface s
 ## Files
 
 ```
-index.html    the home page
-divisions/    one page per division, generated from the same template
+index.html    the site — one page
 site.css      the stylesheet, shared by every page
 site.js       the script, shared by every page
 build.py      the generator — EDIT THIS, not the HTML
@@ -45,29 +50,25 @@ Every page carries the same sticky bar, which appears once you scroll past the f
 [Iran LIFT]   [where you are]   [☰]   [Add your keywords →]
 ```
 
-The position readout and the ☰ button open the same menu — the ten home-page sections on one
-side, the five divisions on the other, each with its station or *forming* status. On a division
-page the readout is fixed to that division (`Computing · Forming`) instead of tracking scroll,
-and the division you are on is marked `aria-current="page"`.
+The position readout and the ☰ button open the same menu, listing the ten sections of the page.
+The readout tracks which section you are in as you scroll.
 
 Below 640px the position readout is hidden so the menu and form buttons always fit; the menu
-itself is unchanged. Menu contents come from `SECTIONS` and `DIVISIONS` — adding a division
-adds it to the menu on every page automatically.
+itself is unchanged. Menu contents come from `SECTIONS`.
 
-## Divisions
+## Life & Health Sciences
 
-The twenty STEM fields on the registration form are grouped into five divisions, each with its
-own lead, its own information manager and its own position on the twenty-one stations. All five
-render from one template, so a division with no lead yet shows the same slots as one that has
-them, marked *to be appointed*.
+`BIO_FIELDS` near the top of `build.py` lists the six fields the site is for, and `LEAD` and
+`INFO` name the two people who answer for them. Everything else follows: the `#bio` section, the
+share quoted in its caption, which pie slices and ranked bars carry green ink, and the roles
+printed in `#who`. Nothing is typed twice, so the copy and the figures cannot disagree.
 
-`DIVISIONS` near the top of `build.py` is the only place this is defined. To stand a division up,
-fill in its `lead`, `info` and `station`; to add one, append a dict in the same shape. The build
-refuses to run if any field belongs to no division or to two, or if the division shares stop
-matching the field totals — a wrong number fails the build instead of getting published.
+All twenty fields still appear wherever the registry itself is described — the pie and the
+ranked bars are Iran-LIFT's record, not the site's, and nothing is dropped from them. The page
+simply does not discuss fields outside the six.
 
-`station` is `None` for every division that has not started recording, and it should stay that
-way until someone knows the real number. Nothing on the site guesses it.
+The build refuses to run if one of the six is not a real field or is listed twice — a wrong
+number fails the build instead of getting published.
 
 ## Editing
 
@@ -77,7 +78,7 @@ Install nothing. Python 3 only.
 python3 build.py
 ```
 
-Five things at the top of `build.py` control everything that changes over time:
+A handful of things at the top of `build.py` control everything that changes over time:
 
 | Variable | What it drives |
 |---|---|
@@ -86,7 +87,8 @@ Five things at the top of `build.py` control everything that changes over time:
 | `SNAPSHOT` | The date those percentages were circulated. |
 | `INVITE_DATE` | The date the invitation email was sent. |
 | `DRAFT` | `True` keeps the banner and `noindex`. `False` publishes. |
-| `DIVISIONS` | The five divisions: fields, leads, information managers, stations. Drives the channel graphic, the cards and all five division pages. |
+| `BIO_FIELDS` | The six fields the site is for. Drives the `#bio` section, the green slices and bars, and every share quoted in the copy. |
+| `LEAD` / `INFO` | The two people who answer for those fields. `None` renders as *to be appointed*. |
 
 Nothing derived from these is written twice. To advance the project from station 5 to 6, change
 one number and rerun.
