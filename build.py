@@ -122,8 +122,8 @@ BIO_FIELDS = [
     "Veterinary Medicine",
 ]
 
-BIO_NAME = "Life &amp; Health Sciences"        # these fields, named in full
-BIO_SHORT = "Life &amp; Health"                # the short form, used in the bar
+BIO_NAME = "Bio-Related Fields"               # these fields, named as the team names them
+BIO_SHORT = "Bio-Related"                     # the short form
 
 # The two people who answer for these fields. None renders as "to be appointed".
 LEAD = dict(name="Dr. Ehsan Pashay Ahi",
@@ -136,7 +136,7 @@ LEAD = dict(name="Dr. Ehsan Pashay Ahi",
 
 INFO = dict(name="Shayan Jalali",
             note="",
-            detail="Bioinformatics and computational biology.",
+            detail="Head of Informatics and Website Development, Bio-Related Fields",
             verify="", verify_label="", email="")
 
 # The wider team, as Ehsan Pashay Ahi listed them (email of 11 December 2026).
@@ -159,12 +159,37 @@ TEAM = [
 
 
 def team_cards():
-    """One small ID card per team member: name and role."""
-    return "\n".join(
-        f'''      <dl class="idcard" style="margin-block-start:clamp(22px,3vw,30px)">
-        <dt class="mono">Name</dt><dd><b>{name}</b></dd>
-        <dt class="mono">Role</dt><dd>{role}</dd>
-      </dl>''' for name, role in TEAM)
+    """The whole team as one grid of cards: name, role, and links where given.
+    Ehsan first, then Shayan, then TEAM in the order Ehsan listed them."""
+    lead = f'''<div class="person">
+        <h3>{LEAD['name']}</h3>
+        <p>Co-founder, Iran-LIFT &middot; Leader, {BIO_NAME}</p>
+        <p class="links"><a href="{LEAD['verify']}" target="_blank"
+          rel="noopener noreferrer">ORCID</a> &middot;
+          <a href="mailto:{LEAD['email']}">{LEAD['email']}</a></p>
+      </div>'''
+    rest = [(INFO['name'], INFO['detail'])] + TEAM
+    cards = [lead] + [f'''<div class="person">
+        <h3>{name}</h3>
+        <p>{role}</p>
+      </div>''' for name, role in rest]
+    return '<div class="people team">\n      ' + "\n      ".join(cards) + '\n    </div>'
+
+
+OPPORTUNITIES = [
+    ("A first-author paper", "The aim of Stage&nbsp;1: every participant finishes with at least "
+                             "one first-author and one co-author paper."),
+    ("A team in your niche", "Work with people who share your keywords: reading groups, "
+                             "brainstorming, data analysis, writing and editing."),
+    ("Lead a team", "Every team has at least one leader. Members of successful teams propose "
+                    "the topics for the second round."),
+    ("Mentoring after Stage&nbsp;1", "Support with grant writing, reference letters, research "
+                                     "opportunities and next positions."),
+    ("A role in the next stages", "Active participants can take leadership or organising roles "
+                                  "in Sci-MORGH and AVICENNA."),
+    ("Mentor, if you are not Iranian", "Non-Iranian colleagues are welcome as mentors and "
+                                       "contributors on teams."),
+]
 
 
 def _check_bio():
@@ -409,7 +434,7 @@ def pie():
         ang += sweep
     return ('<svg class="pie" viewBox="0 0 432 432" role="img" '
             'aria-label="Share of registered participants across all twenty Iran-LIFT '
-            'STEM fields. The life and health science fields are drawn in green, the '
+            'STEM fields. The bio-related fields are drawn in green, the '
             'rest in grey. Hover or focus a slice for its name and percentage.">\n  '
             + "\n  ".join(out) + '\n</svg>')
 
@@ -617,6 +642,11 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .person h3{margin-block:8px 6px}
 .person .vacant{color:var(--annotation);font-style:italic}
 .person p{font-size:.94rem;margin-block:0 8px}
+.team{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(18px,2.6vw,26px) clamp(20px,3vw,32px)}
+.team .person h3{font-size:1.08rem;line-height:1.3}
+.team .person p{color:var(--graphite)}
+.team .links{font-size:.88rem}
+.dir-note{margin-block:clamp(22px,3vw,30px) 0;max-width:62ch}
 .dfields{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
 .dfield{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
   padding-block:14px;border-block-end:1px solid var(--grid-minor)}
@@ -1094,11 +1124,11 @@ the verdict, and DESIGN.md
 -->"""
 
 
-SECTIONS = [("what", "What this is"), ("who", "Who runs this"),
-            ("bio", "Life &amp; Health Sciences"), ("stages", "Three stages"),
-            ("stations", "The 21 stations"), ("wait", "Why it takes months"),
-            ("fields", "Who has registered"), ("run", "How it is run"),
-            ("questions", "Questions"), ("register", "Register")]
+SECTIONS = [("what", "What this is"), ("who", "Our team"),
+            ("bio", "Scientific directions"), ("gain", "Opportunities"),
+            ("stages", "Three stages"), ("stations", "The 21 stations"),
+            ("wait", "Why it takes months"), ("fields", "Who has registered"),
+            ("run", "How it is run"), ("questions", "Questions"), ("register", "Register")]
 
 BURGER = ('<svg class="bars" viewBox="0 0 19 13" aria-hidden="true" focusable="false">'
           '<line class="b1" x1="1" y1="1" x2="18" y2="1"/>'
@@ -1185,6 +1215,8 @@ def build():
       </div>
     </article>''' for s in STAGES)
 
+    opps_html = "\n".join(f'<div><h3>{t}</h3><p>{d}</p></div>' for t, d in OPPORTUNITIES)
+
     plate_html = "\n".join(
         f'''<div{' class="warn"' if i == 1 else ''}><h3>{t}</h3><p>{d}</p></div>'''
         for i, (t, d) in enumerate(PRINCIPLES))
@@ -1203,10 +1235,10 @@ def build():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iran-LIFT &mdash; Life &amp; Health Sciences (Stage 1: GoNDISHAPUR)</title>
+<title>Iran-LIFT &mdash; Bio-Related Fields (Stage 1: GoNDISHAPUR)</title>
 <meta name="description" content="Iran-LIFT is a diaspora-led, non-profit network connecting
 Iranian STEM researchers worldwide into small collaboration pods that publish together. This site
-serves its life and health science fields only. Stage 1 is running. Registration is anonymous
+serves its bio-related fields. Stage 1 is running. Registration is anonymous
 and free.">
 <meta name="robots" content="{robots}">
 <meta name="referrer" content="no-referrer">
@@ -1231,7 +1263,7 @@ and free.">
     <h1>Iranian scientists, scattered. One trace, twenty-one stations.</h1>
     <p class="lede">Iran-LIFT matches Iranian researchers across the world by their own research
     keywords, gathers them into small teams, and those teams publish. Stage&nbsp;1 is running now.
-    <b>This site is for its life and health science fields.</b></p>
+    <b>This site is for its bio-related fields.</b></p>
     <ul class="facts mono" role="list">
       <li>Non-profit</li><li>Anonymous</li><li>No fees, ever</li><li>Diaspora-led</li>
     </ul>
@@ -1263,10 +1295,9 @@ and free.">
     <div>
       <p class="big">A non-profit network, started by Iranian researchers in Nordic and North
       American universities, that turns a scattered diaspora into working research teams.</p>
-      <p>You enter the STEM topics you work in and five to seven keywords describing your
-      expertise. Nothing else. When enough people share a keyword, a small team forms around it,
-      chooses its own question, writes it up, and submits it. Authorship follows contribution.
-      Everyone approves the draft before it goes out.</p>
+      <p>You enter your field and five to seven keywords. When enough people share a keyword,
+      a small team forms, picks its question and writes the paper. Authorship follows
+      contribution.</p>
       <p><b>Iran-LIFT is not governmental and not political.</b> It is run by researchers in the diaspora.
       Nobody is asked for their politics, and nobody is asked for their name.</p>
     </div>
@@ -1276,29 +1307,12 @@ and free.">
 <hr class="rule">
 
 <section class="band" id="who">
-  <div class="wrap lead-2col">
-    <h2>Who runs this</h2>
-    <div>
-      <p class="big">Iran-LIFT was started by Iranian researchers working in Nordic and North
-      American universities. Its life and health science work is led by the two people
-      below, and they are the ones who answer here, together with the wider team
-      listed after them.</p>
-      <dl class="idcard">
-        <dt class="mono">Name</dt><dd><b>{LEAD['name']}</b></dd>
-        <dt class="mono">Role</dt><dd>Co-founder, Iran-LIFT &middot; Leader,
-          <a href="#bio">Life&nbsp;&amp; Health Sciences</a></dd>
-        <dt class="mono">ORCID</dt><dd><a href="https://orcid.org/0000-0002-6528-1187"
-          target="_blank" rel="noopener noreferrer">0000-0002-6528-1187</a></dd>
-        <dt class="mono">Contact</dt><dd><a href="mailto:{LEAD['email']}">{LEAD['email']}</a></dd>
-      </dl>
-      <dl class="idcard" style="margin-block-start:clamp(22px,3vw,30px)">
-        <dt class="mono">Name</dt><dd><b>{INFO['name']}</b></dd>
-        <dt class="mono">Role</dt><dd>Information manager,
-          <a href="#bio">Life&nbsp;&amp; Health Sciences</a></dd>
-        <dt class="mono">Position</dt><dd>{INFO['detail']}</dd>
-      </dl>
-{team_cards()}
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Our team</h2>
+      <p class="big">The bio-related fields of Iran-LIFT are run by this team.</p>
     </div>
+    {team_cards()}
   </div>
 </section>
 
@@ -1307,12 +1321,28 @@ and free.">
 <section id="bio">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Life&nbsp;&amp; Health Sciences</h2>
-      <p class="big">This site is for the biological, biomedical and health fields of
-      Iran-LIFT, the largest group in the registry and the first to reach team size.</p>
+      <h2>Scientific directions</h2>
+      <p class="big">Six fields, the largest group in the registry and the first to reach
+      team size.</p>
     </div>
     <div class="dfields">
       {field_rows(bio_fields())}
+    </div>
+    <p class="dir-note">Biology, biomedicine, bioinformatics, genetics and omics move fastest.
+    If you work in them, register early so you do not miss the first round of topics.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="gain">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Opportunities</h2>
+      <p class="big">What taking part can give you.</p>
+    </div>
+    <div class="plate">
+      {opps_html}
     </div>
   </div>
 </section>
@@ -1346,21 +1376,13 @@ and free.">
       {roadmap()}
     </ol>
 
-    <div class="aim-box">
-      <span class="mono">The aim of stage 1</span>
-      <p>Every participant finishes with at least <b>one first-author paper</b> and
-      <b>one co-author paper</b>.</p>
-    </div>
-
     <div class="notes">
       <p class="note"><span class="mono">Stations 1&ndash;{CURRENT}</span>
         <span>Run by the co-founders of Iran-LIFT.</span></p>
       <p class="note"><span class="mono">Stations {CURRENT+1}+</span>
-        <span>Run by the leaders of each formed team, with help from the co-founders when
-        it is needed.</span></p>
+        <span>Run by the team leaders, with help from the co-founders.</span></p>
       <p class="note"><span class="mono">Copyright</span>
-        <span>Protection is already in place for topics with generated text and materials, and
-        begins again as soon as any new material is produced.</span></p>
+        <span>All text and materials are protected from the moment they are made.</span></p>
     </div>
   </div>
 </section>
@@ -1371,17 +1393,15 @@ and free.">
   <div class="wrap">
     <div class="sec-head">
       <h2>Why it takes months</h2>
-      <p class="big">A team cannot form until enough people share a keyword. Until then, your
-      entry sits in the pool and nothing visible happens. This is how the matching works, and it is
-      not a sign you have been forgotten.</p>
+      <p class="big">A team forms only when enough people share a keyword. Until then,
+      nothing visible happens. You have not been forgotten.</p>
     </div>
     <div class="thr">
       <div><p class="mono">3 to 10 people</p><p>sharing one keyword cluster</p></div>
       <div><p class="mono">At least 1 leader</p><p>willing to coordinate the team</p></div>
       <div><p class="mono">At least 3 affiliated</p><p>with a current academic institution</p></div>
     </div>
-    <p class="caption">When your cluster reaches this threshold, you are contacted, but
-    only if you chose to be. If you asked to stay anonymous, you stay anonymous.</p>
+    <p class="caption">Then you are contacted, but only if you chose to be.</p>
   </div>
 </section>
 
@@ -1391,8 +1411,8 @@ and free.">
   <div class="wrap">
     <div class="sec-head">
       <h2>Who has registered so far</h2>
-      <p class="big">Every field in Iran-LIFT, and only the fields people work in. The registry
-      publishes no names, no institutions and no totals, and it never has.</p>
+      <p class="big">All twenty fields in Iran-LIFT. No names, no institutions, no
+      totals.</p>
     </div>
     <div class="pie-wrap">
       {pie()}
@@ -1405,12 +1425,8 @@ and free.">
     </div>
 
     {spectrum()}
-    <p class="caption">Relative share of participants by field, across the whole of Iran-LIFT.
-    Bars are scaled to the largest field, not to 100%; the values sum to 100.1% after rounding.
-    This is a moving snapshot, not a final figure. The fields drawn in green are the
-    <a href="#bio">life and health sciences</a>. Together they hold {bio_share():.1f}% of the
-    registry, which is why researchers in biology, biomedicine, bioinformatics, genetics and
-    omics are asked to register early: those topics reach team size first.</p>
+    <p class="caption">Share of participants by field, as of {SNAPSHOT}. The
+    <a href="#bio">bio-related fields</a>, in green, hold {bio_share():.1f}% of the registry.</p>
   </div>
 </section>
 
@@ -1436,32 +1452,18 @@ and free.">
     <div class="sec-head"><h2>Questions people ask</h2></div>
     <dl class="faq">
       <dt>How do I check this is real?</dt>
-      <dd>Open the ORCID record linked above. It is a public research profile that lists
-        Iran-LIFT, and it is not something an outsider can edit. The registration form names the same person.</dd>
+      <dd>Open the <a href="#who">ORCID record</a> of {LEAD['name']}. It lists Iran-LIFT and
+        cannot be edited by outsiders.</dd>
       <dt>What happens after I submit?</dt>
-      <dd>Nothing visible, for a while. Your keywords go into a pool. When enough people share
-        a keyword, a team forms and you are contacted, but only if you chose to be. This can
+      <dd>Your keywords go into a pool. When enough people share one, a team forms. This can
         take several months.</dd>
-      <dt>Can I change my mind or withdraw?</dt>
-      <dd>Yes. Write to <a href="mailto:{LEAD['email']}">{LEAD['email']}</a> and ask for your
-        entry to be removed. If you registered without giving any contact details, there is
-        nothing tying the entry to you in the first place.</dd>
-      <dt>Why do you not publish how many people have registered?</dt>
-      <dd>Because a total is a fact about a group of people, and this project publishes no
-        facts about people. The share by field is the most that can be shown without saying
-        anything about who is taking part.</dd>
+      <dt>Can I withdraw?</dt>
+      <dd>Yes. Write to the contact address below and ask for your entry to be removed.</dd>
       <dt>Is this connected to any government?</dt>
-      <dd>No. Iran-LIFT is diaspora-led and non-profit, has no state affiliation and takes no
-        government funding. It is separate from any official programme that connects Iranians
-        abroad with institutions inside Iran.</dd>
-      <dt>I am not Iranian. Can I help?</dt>
-      <dd>Yes. Non-Iranian colleagues are welcome as contributors on teams, and as mentors.
-        If your work is in the life or health sciences, write to
-        <a href="mailto:{LEAD['email']}">{LEAD['email']}</a>.</dd>
-
+      <dd>No. Iran-LIFT is diaspora-led and non-profit, with no state affiliation or
+        government funding.</dd>
       <dt>Who do I write to?</dt>
-      <dd><a href="mailto:{LEAD['email']}">{LEAD['email']}</a> &mdash; {LEAD['name']}, who leads
-        the life and health sciences and is a co-founder of Iran-LIFT.</dd>
+      <dd><a href="mailto:{LEAD['email']}">{LEAD['email']}</a></dd>
     </dl>
   </div>
 </section>
@@ -1479,28 +1481,20 @@ and free.">
           <a class="cta" href="{FORM}" target="_blank" rel="noopener noreferrer">
             {CTA_LABEL} {ARROW}</a></p>
         <p class="dest">{FORM.replace('https://', '')}</p>
-        <p class="small-note" style="margin-block-start:12px">The form is hosted by Google,
-        which is not reachable from every network. If it does not open, try another connection,
-        or write to <a href="mailto:{LEAD['email']}">{LEAD['email']}</a> and register by email
+        <p class="small-note" style="margin-block-start:12px">Form not opening? Google is
+        blocked on some networks. <a href="mailto:{LEAD['email']}">Register by email</a>
         instead.</p>
-        <p class="alt">Not Iranian, but want to support the research or mentor?
-          <a href="mailto:{LEAD['email']}">Write to {LEAD['name']}.</a></p>
       </div>
       <ul class="honest" role="list">
-        <li><span class="k">Identity</span><span>No name, no affiliation, no account.
-          You may register under an alias you have never used anywhere else.</span></li>
+        <li><span class="k">Identity</span><span>No name, no affiliation, no account.</span></li>
         <li><span class="k">Cost</span><span><b>Free, always.</b> Anyone charging a fee on
           behalf of Iran-LIFT is unauthorised. Report it.</span></li>
-        <li><span class="k">Time</span><span>Matching can take <b>several months</b>. You will
-          hear nothing until your keyword cluster reaches team size.</span></li>
-        <li><span class="k">Contact</span><span>Only shared if you opt in, and visible only to
-          the co-founder working in your field.</span></li>
+        <li><span class="k">Time</span><span>Matching can take <b>several months</b>.</span></li>
+        <li><span class="k">Contact</span><span>Only shared if you opt in.</span></li>
         <li><span class="k">Governance</span><span><b>Diaspora-led and non-profit.</b>
-          Not governmental, not political, no state affiliation, no funding from any
-          government.</span></li>
-        <li><span class="k">This site</span><span>Collects nothing. No cookies, no analytics,
-          no third-party requests. Its only outbound links are the form, the ORCID record above and the
-          contact address.</span></li>
+          Not governmental, not political.</span></li>
+        <li><span class="k">This site</span><span>Collects nothing. No cookies, no
+          analytics.</span></li>
       </ul>
     </div>
   </div>
@@ -1519,7 +1513,7 @@ and free.">
     and funding (Sci-MORGH); Form Top-tier hubs in Iran (AVICENNA).</p>
     <p style="margin-block-start:14px">A non-profit, community-benefit initiative. Not affiliated
     with any government or state programme. This site is for the
-    <a href="#bio">life and health science fields</a> of Iran-LIFT.</p>
+    <a href="#bio">bio-related fields</a> of Iran-LIFT.</p>
   </div>
 </footer>
 

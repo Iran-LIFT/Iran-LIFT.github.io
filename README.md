@@ -4,11 +4,10 @@ A static site for **Iran-LIFT**, a non-profit, diaspora-led network that matches
 researchers worldwide by their own research keywords, gathers them into small teams, and
 publishes together. Stage 1 is **GoNDISHAPUR**.
 
-> **This site is for Iran-LIFT's life and health science fields.** The project itself is
+> **This site is for Iran-LIFT's bio-related fields.** The project itself is
 > presented in full and unchanged — all three stages, all twenty-one stations, all twenty fields
-> in the registry figures. What the site claims for itself is narrower: the six biological,
-> biomedical and health fields, led by Dr. Ehsan Pashay Ahi with Shayan Jalali as information
-> manager. `BIO_FIELDS` in `build.py` is where that is set. The page does not discuss fields
+> in the registry figures. What the site claims for itself is narrower: the six bio-related fields,
+> run by the team listed in `#who` (`LEAD`, `INFO` and `TEAM` in `build.py`). `BIO_FIELDS` in `build.py` is where that is set. The page does not discuss fields
 > outside it.
 
 > **Status: live.** Approved by the Iran-LIFT co-founders and released on 10 December 2026.
@@ -56,10 +55,10 @@ The readout tracks which section you are in as you scroll.
 Below 640px the position readout is hidden so the menu and form buttons always fit; the menu
 itself is unchanged. Menu contents come from `SECTIONS`.
 
-## Life & Health Sciences
+## Bio-Related Fields
 
-`BIO_FIELDS` near the top of `build.py` lists the six fields the site is for, and `LEAD` and
-`INFO` name the two people who answer for them. Everything else follows: the `#bio` section, the
+`BIO_FIELDS` near the top of `build.py` lists the six fields the site is for. `LEAD`, `INFO`
+and `TEAM` name the team shown in `#who`, and `OPPORTUNITIES` fills `#gain`. Everything else follows: the `#bio` section, the
 share quoted in its caption, which pie slices and ranked bars carry green ink, and the roles
 printed in `#who`. Nothing is typed twice, so the copy and the figures cannot disagree.
 
@@ -88,7 +87,7 @@ A handful of things at the top of `build.py` control everything that changes ove
 | `INVITE_DATE` | The date the invitation email was sent. |
 | `DRAFT` | `True` keeps the banner and `noindex`. `False` publishes. |
 | `BIO_FIELDS` | The six fields the site is for. Drives the `#bio` section, the green slices and bars, and every share quoted in the copy. |
-| `LEAD` / `INFO` | The two people who answer for those fields. `None` renders as *to be appointed*. |
+| `LEAD` / `INFO` / `TEAM` | The team shown in `#who`, in that order. |
 
 Nothing derived from these is written twice. To advance the project from station 5 to 6, change
 one number and rerun.

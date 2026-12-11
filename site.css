@@ -177,6 +177,11 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .person h3{margin-block:8px 6px}
 .person .vacant{color:var(--annotation);font-style:italic}
 .person p{font-size:.94rem;margin-block:0 8px}
+.team{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(18px,2.6vw,26px) clamp(20px,3vw,32px)}
+.team .person h3{font-size:1.08rem;line-height:1.3}
+.team .person p{color:var(--graphite)}
+.team .links{font-size:.88rem}
+.dir-note{margin-block:clamp(22px,3vw,30px) 0;max-width:62ch}
 .dfields{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
 .dfield{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
   padding-block:14px;border-block-end:1px solid var(--grid-minor)}
