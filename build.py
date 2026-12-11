@@ -13,7 +13,7 @@ TO UPDATE THE SITE, edit one thing and rerun. Nothing else needs touching:
 
 Everything derived from these is computed, never typed twice."""
 
-import base64, math, pathlib
+import base64, html, json, math, pathlib
 
 HERE = pathlib.Path(__file__).parent
 OUT = HERE / "index.html"
@@ -174,6 +174,54 @@ def team_cards():
         <p>{role}</p>
       </div>''' for name, role in rest]
     return '<div class="people team">\n      ' + "\n      ".join(cards) + '\n    </div>'
+
+
+PAPERS_FILE = HERE / "papers.json"     # written weekly by fetch_papers.py
+PUBMED_ALL = ("https://pubmed.ncbi.nlm.nih.gov/?term=%22Ahi+EP%22%5BAuthor%5D"
+              "&sort=pubdate")
+
+
+def papers_html():
+    """The latest papers from papers.json. Team members' names are bold. With no
+    file yet, the section is left out rather than drawn empty."""
+    if not PAPERS_FILE.exists():
+        return ""
+    data = json.loads(PAPERS_FILE.read_text(encoding="utf-8"))
+    team = {n.split()[-1] for n in [LEAD['name'], INFO['name']] + [n for n, _ in TEAM]}
+    items = []
+    for p in data["papers"]:
+        names = p["authors"]
+        shown = names if len(names) <= 6 else names[:5] + ["et al."]
+        authors = ", ".join(f"<b>{esc(a)}</b>" if a.split()[0] in team else esc(a)
+                            for a in shown)
+        url = (f"https://doi.org/{p['doi']}" if p["doi"]
+               else f"https://pubmed.ncbi.nlm.nih.gov/{p['pmid']}/")
+        items.append(f'''<li><a class="paper-t" href="{esc(url)}" target="_blank"
+        rel="noopener noreferrer">{esc(p["title"].rstrip("."))}</a>
+        <span class="paper-a">{authors}</span>
+        <span class="paper-j mono">{esc(p["journal"])} &middot; {esc(p["year"])}</span></li>''')
+    return f'''<section id="papers">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Recent papers</h2>
+      <p class="big">The latest work of Dr. Ehsan Pashay Ahi, often with members of
+      our team (in bold).</p>
+    </div>
+    <ol class="papers" role="list">
+      {"".join(items)}
+    </ol>
+    <p class="caption">Updated every week from PubMed. <a href="{PUBMED_ALL}"
+      target="_blank" rel="noopener noreferrer">See all papers on PubMed</a>.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+'''
+
+
+def esc(s):
+    return html.escape(s, quote=True)
 
 
 OPPORTUNITIES = [
@@ -647,6 +695,15 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .team .person p{color:var(--graphite)}
 .team .links{font-size:.88rem}
 .dir-note{margin-block:clamp(22px,3vw,30px) 0;max-width:62ch}
+.papers{list-style:none;margin:0;padding:0;border-block-start:1px solid var(--grid-major)}
+.papers li{display:grid;gap:6px;padding-block:clamp(16px,2.2vw,22px);
+  border-block-end:1px solid var(--grid-minor)}
+.paper-t{font-weight:600;font-size:1.02rem;line-height:1.4;color:var(--graphite);
+  text-decoration:none;max-width:72ch}
+.paper-t:hover{text-decoration:underline}
+.paper-a{font-size:.9rem;color:var(--annotation)}
+.paper-a b{color:var(--graphite);font-weight:600}
+.paper-j{font-size:.72rem;letter-spacing:.06em;color:var(--annotation)}
 .dfields{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
 .dfield{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
   padding-block:14px;border-block-end:1px solid var(--grid-minor)}
@@ -1126,6 +1183,7 @@ the verdict, and DESIGN.md
 
 SECTIONS = [("what", "What this is"), ("who", "Our team"),
             ("bio", "Scientific directions"), ("gain", "Opportunities"),
+            ("papers", "Recent papers"),
             ("stages", "Three stages"), ("stations", "The 21 stations"),
             ("wait", "Why it takes months"), ("fields", "Who has registered"),
             ("run", "How it is run"), ("questions", "Questions"), ("register", "Register")]
@@ -1349,7 +1407,7 @@ and free.">
 
 <hr class="rule">
 
-<section id="stages">
+{papers_html()}<section id="stages">
   <div class="wrap">
     <div class="sec-head">
       <h2>Three stages, one axis</h2>

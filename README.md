@@ -95,6 +95,13 @@ one number and rerun.
 Longer content — the 21 stations, the three stages, the ten principles, the FAQ — is in plain
 Python lists in the same file, near the top.
 
+## Recent papers
+
+`#papers` lists Dr. Ehsan Pashay Ahi's five latest PubMed papers, with team members in bold.
+`fetch_papers.py` writes them to `papers.json`, and `build.py` renders them. The GitHub Action
+in `.github/workflows/papers.yml` runs both every Monday and commits only if something changed;
+run it by hand from the **Actions** tab. Visitors never contact PubMed, so the page stays static.
+
 ## Emblems
 
 The three stage emblems are **alpha masks, not pictures**. The site fills each mask with that
