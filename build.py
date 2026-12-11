@@ -1283,17 +1283,12 @@ and free.">
       American universities. Its life and health science work is led by the two people
       below, and they are the ones who answer here, together with the wider team
       listed after them.</p>
-      <p>One co-founder has made his role public, and you can check him yourself.</p>
       <dl class="idcard">
         <dt class="mono">Name</dt><dd><b>{LEAD['name']}</b></dd>
         <dt class="mono">Role</dt><dd>Co-founder, Iran-LIFT &middot; Leader,
           <a href="#bio">Life&nbsp;&amp; Health Sciences</a></dd>
-        <dt class="mono">Position</dt><dd>Postdoctoral researcher, Institute of Biomedicine,
-          University of Turku, Finland. Previously University of Helsinki.</dd>
-        <dt class="mono">Verify</dt><dd><a href="https://orcid.org/0000-0002-6528-1187"
-          target="_blank" rel="noopener noreferrer">orcid.org/0000-0002-6528-1187</a> &mdash;
-          his public research record, which lists Iran-LIFT under Service. Around 1,400
-          citations, h-index 23, including work in PNAS.</dd>
+        <dt class="mono">ORCID</dt><dd><a href="https://orcid.org/0000-0002-6528-1187"
+          target="_blank" rel="noopener noreferrer">0000-0002-6528-1187</a></dd>
         <dt class="mono">Contact</dt><dd><a href="mailto:{LEAD['email']}">{LEAD['email']}</a></dd>
       </dl>
       <dl class="idcard" style="margin-block-start:clamp(22px,3vw,30px)">
