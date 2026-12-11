@@ -139,6 +139,33 @@ INFO = dict(name="Shayan Jalali",
             detail="Bioinformatics and computational biology.",
             verify="", verify_label="", email="")
 
+# The wider team, as Ehsan Pashay Ahi listed them (email of 11 December 2026).
+# Each renders as one card in #who, in this order.
+TEAM = [
+    ("Dr. Zeinab Ghasemishahrestani",
+     "Scientific Network Organizer/Manager, Bio-Related Fields"),
+    ("Dr. Mehran Khorshid",
+     "Head of Innovation, Interdisciplinary Bio-Related Projects, and "
+     "Academia&ndash;Industry Bridging"),
+    ("Dr. Leandro Lofeu",
+     "Manager of Iranian and Non-Iranian Student Participants in South America, "
+     "Bio-Related Fields"),
+    ("Dr. Laur\u00e8ne Alicia Lecaudey",
+     "Manager of Iranian and Non-Iranian Student Participants in the Nordic "
+     "Countries, Bio-Related Fields"),
+    ("Vahid Saqagandomabadi", "Scientific Network Administration"),
+    ("Pooran Ghiasizadeh", "Student Network Administration, Bio-Related Fields"),
+]
+
+
+def team_cards():
+    """One small ID card per team member: name and role."""
+    return "\n".join(
+        f'''      <dl class="idcard" style="margin-block-start:clamp(22px,3vw,30px)">
+        <dt class="mono">Name</dt><dd><b>{name}</b></dd>
+        <dt class="mono">Role</dt><dd>{role}</dd>
+      </dl>''' for name, role in TEAM)
+
 
 def _check_bio():
     """Every listed field is a real field, named once. A build that would publish
@@ -1254,7 +1281,8 @@ and free.">
     <div>
       <p class="big">Iran-LIFT was started by Iranian researchers working in Nordic and North
       American universities. Its life and health science work is led by the two people
-      below, and they are the ones who answer here.</p>
+      below, and they are the ones who answer here, together with the wider team
+      listed after them.</p>
       <p>One co-founder has made his role public, and you can check him yourself.</p>
       <dl class="idcard">
         <dt class="mono">Name</dt><dd><b>{LEAD['name']}</b></dd>
@@ -1274,6 +1302,7 @@ and free.">
           <a href="#bio">Life&nbsp;&amp; Health Sciences</a></dd>
         <dt class="mono">Position</dt><dd>{INFO['detail']}</dd>
       </dl>
+{team_cards()}
     </div>
   </div>
 </section>
