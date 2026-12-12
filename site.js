@@ -7,9 +7,8 @@ var CUR = 5;   /* substituted from CURRENT at build time */
   if(!p||!p.getTotalLength)return;
   try{var L=Math.ceil(p.getTotalLength());p.style.setProperty('--len',L);}catch(e){}
 })();
-// Long tails start open, and close only where the screen is short.
+// Long tails start closed, so the page stays short; without JS they stay open.
 (function(){
-  if(!window.matchMedia || !matchMedia('(max-width:700px)').matches) return;
   ['moreStations','moreFields'].forEach(function(id){
     var d=document.getElementById(id); if(d) d.open=false; });
 })();

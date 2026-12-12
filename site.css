@@ -186,7 +186,14 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .contacts li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
 .contacts b{color:var(--graphite);font-weight:600}
 .reg-contact{margin-block-start:26px;padding-block-start:18px;border-block-start:1px solid var(--grid-major)}
-.reg-contact .mono{margin:0;color:var(--annotation);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.reg-contact h3{font-size:1.05rem;font-stretch:100%;margin:0}
+.promise{list-style:none;margin:0;padding:0;display:grid;gap:clamp(18px,2.4vw,26px)}
+.promise li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start}
+.promise .pi{inline-size:44px;block-size:44px;display:grid;place-items:center;color:var(--recording);
+  border:1px solid var(--grid-major);background:var(--paper)}
+.promise .pi svg{inline-size:22px;block-size:22px}
+.promise b{display:block;font-size:1.06rem;color:var(--graphite);margin-block:1px 2px}
+.promise span{color:var(--annotation);font-size:.97rem}
 .dfields{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
 .dfield{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
   padding-block:14px;border-block-end:1px solid var(--grid-minor)}

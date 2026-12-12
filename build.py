@@ -177,6 +177,16 @@ CONTACTS = {
 }
 
 
+_PA = ('viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"')
+PI = {
+    "anon": f'<svg {_PA}><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.8 3.8-6 7-6s6 2.2 7 6"/><path d="M3 3l18 18"/></svg>',
+    "free": f'<svg {_PA}><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.6-1.2-1.6 0-2.7.9-2.7 2s1 1.7 2.8 2.1c1.8.4 2.8 1 2.8 2.1s-1.2 2-2.8 2c-1.2 0-2.2-.5-2.8-1.3M12 6.5v1.5M12 16v1.5"/></svg>',
+    "time": f'<svg {_PA}><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    "leave": f'<svg {_PA}><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>',
+}
+
+
 def contact_list():
     """The three first contacts, with their addresses shown in full."""
     rows = [(LEAD['name'], LEAD['email']),
@@ -693,7 +703,14 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .contacts li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
 .contacts b{color:var(--graphite);font-weight:600}
 .reg-contact{margin-block-start:26px;padding-block-start:18px;border-block-start:1px solid var(--grid-major)}
-.reg-contact .mono{margin:0;color:var(--annotation);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.reg-contact h3{font-size:1.05rem;font-stretch:100%;margin:0}
+.promise{list-style:none;margin:0;padding:0;display:grid;gap:clamp(18px,2.4vw,26px)}
+.promise li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start}
+.promise .pi{inline-size:44px;block-size:44px;display:grid;place-items:center;color:var(--recording);
+  border:1px solid var(--grid-major);background:var(--paper)}
+.promise .pi svg{inline-size:22px;block-size:22px}
+.promise b{display:block;font-size:1.06rem;color:var(--graphite);margin-block:1px 2px}
+.promise span{color:var(--annotation);font-size:.97rem}
 .dfields{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
 .dfield{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
   padding-block:14px;border-block-end:1px solid var(--grid-minor)}
@@ -1035,9 +1052,8 @@ var CUR = __CUR__;   /* substituted from CURRENT at build time */
   if(!p||!p.getTotalLength)return;
   try{var L=Math.ceil(p.getTotalLength());p.style.setProperty('--len',L);}catch(e){}
 })();
-// Long tails start open, and close only where the screen is short.
+// Long tails start closed, so the page stays short; without JS they stay open.
 (function(){
-  if(!window.matchMedia || !matchMedia('(max-width:700px)').matches) return;
   ['moreStations','moreFields'].forEach(function(id){
     var d=document.getElementById(id); if(d) d.open=false; });
 })();
@@ -1258,7 +1274,7 @@ def build():
         <p class="stage-aim">{s['aim']}</p>
         <p>{s['body']}</p>
         <p class="origin">{s['src']}</p>
-        {'<p class="deliver"><b>Deliverables</b>' + s['deliver'] + '</p>' if s['state'] == 'recording' else '<details class="more more-inline"><summary class="mono">Deliverables</summary><p class="deliver deliver-open">' + s['deliver'] + '</p></details>'}
+        {'<details class="more more-inline"><summary class="mono">Deliverables</summary><p class="deliver deliver-open">' + s['deliver'] + '</p></details>'}
       </div>
     </article>''' for s in STAGES)
 
@@ -1425,14 +1441,7 @@ and free.">
       {roadmap()}
     </ol>
 
-    <div class="notes">
-      <p class="note"><span class="mono">Stations 1&ndash;{CURRENT}</span>
-        <span>Run by the co-founders of Iran-LIFT.</span></p>
-      <p class="note"><span class="mono">Stations {CURRENT+1}+</span>
-        <span>Run by the team leaders, with help from the co-founders.</span></p>
-      <p class="note"><span class="mono">Copyright</span>
-        <span>All text and materials are protected from the moment they are made.</span></p>
-    </div>
+    <p class="caption">All text and materials are protected by copyright from the moment they are made.</p>
   </div>
 </section>
 
@@ -1522,8 +1531,8 @@ and free.">
       <dd>No. Iran-LIFT is diaspora-led and non-profit, with no state affiliation or
         government funding.</dd>
       <dt>Who do I write to?</dt>
-      <dd>Every member of the team can be reached. For a first contact, please write to one
-        of these three:{contact_list()}</dd>
+      <dd>Every member of the team can be reached. For a first contact, write to one of
+        the three people under <a href="#contact">Contact</a>.</dd>
     </dl>
   </div>
 </section>
@@ -1540,24 +1549,19 @@ and free.">
         <p style="margin-block:clamp(26px,3.4vw,34px) 0">
           <a class="cta" href="{FORM}" target="_blank" rel="noopener noreferrer">
             {CTA_LABEL} {ARROW}</a></p>
-        <p class="dest">{FORM.replace('https://', '')}</p>
-        <p class="small-note" style="margin-block-start:12px">Form not opening? Google is
-        blocked on some networks. <a href="mailto:{LEAD['email']}">Register by email</a>
-        instead.</p>
-        <div class="reg-contact"><p class="mono">Questions? Write to</p>{contact_list()}</div>
+        <p class="small-note">Form not opening? Google is blocked on some networks, so
+        email one of us instead.</p>
+        <div class="reg-contact" id="contact"><h3>Contact</h3>{contact_list()}</div>
       </div>
-      <ul class="honest" role="list">
-        <li><span class="k">Identity</span><span>No name, no affiliation, no account.</span></li>
-        <li><span class="k">Cost</span><span><b>Free, always.</b> Anyone charging a fee on
-          behalf of Iran-LIFT is unauthorised. Report it.</span></li>
-        <li><span class="k">Time</span><span>Matching can take <b>several months</b>.</span></li>
-        <li><span class="k">Contact</span><span>Only shared if you opt in.</span></li>
-        <li><span class="k">Governance</span><span><b>Diaspora-led and non-profit.</b>
-          Not governmental, not political.</span></li>
-        <li><span class="k">Withdraw</span><span>Any time. Write to one of the
-          <a href="#who">contacts in our team</a> and your entry is removed.</span></li>
-        <li><span class="k">This site</span><span>Collects nothing. No cookies, no
-          analytics.</span></li>
+      <ul class="promise" role="list">
+        <li><span class="pi">{PI['anon']}</span><div><b>Anonymous</b>
+          <span>No name, no affiliation, no account.</span></div></li>
+        <li><span class="pi">{PI['free']}</span><div><b>Free, always</b>
+          <span>Anyone asking for a fee on behalf of Iran-LIFT is not authorised. Please report it.</span></div></li>
+        <li><span class="pi">{PI['time']}</span><div><b>Takes a few months</b>
+          <span>A team forms once enough people share your keywords.</span></div></li>
+        <li><span class="pi">{PI['leave']}</span><div><b>Leave any time</b>
+          <span>Write to us and your entry is removed.</span></div></li>
       </ul>
     </div>
   </div>
