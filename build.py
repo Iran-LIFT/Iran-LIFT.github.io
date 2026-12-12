@@ -575,7 +575,8 @@ section{padding-block:clamp(72px,10vw,128px)}
 /* The Iran-LIFT logo, as in the project's own figures: "Iran" in black bold italic, a
    hyphen, then LIFT in outlined letters, L green, I white, F and T red. Never recoloured. */
 .mark{font-family:Archivo,system-ui,sans-serif;font-stretch:100%;font-weight:800;font-style:italic;
-  font-size:1.5rem;letter-spacing:-.01em;text-decoration:none;display:inline-block;white-space:nowrap}
+  font-size:1.5rem;letter-spacing:-.01em;text-decoration:none;display:inline-block;white-space:nowrap;
+  padding-inline-end:.18em}
 .mark .ir,.mark .hy{color:#111}
 .mark .l,.mark .i,.mark .f,.mark .t{-webkit-text-stroke:.1em #1c1c1c;paint-order:stroke fill;
   letter-spacing:.02em}
