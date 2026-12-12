@@ -158,75 +158,48 @@ TEAM = [
 ]
 
 
+# Google Scholar profiles, for team members with doctoral degrees.
+SCHOLAR = {
+    "Dr. Ehsan Pashay Ahi": "c-tXxNoAAAAJ",
+    "Dr. Zeinab Ghasemishahrestani": "dEV8eBMAAAAJ",
+    "Dr. Mehran Khorshid": "2tCx3XIAAAAJ",
+    "Dr. Leandro Lofeu": "HrfBResAAAAJ",
+    "Dr. Laur\u00e8ne Alicia Lecaudey": "pQkTR40AAAAJ",
+}
+
+
+def scholar_link(name):
+    uid = SCHOLAR.get(name)
+    return (f'<a href="https://scholar.google.com/citations?user={uid}" target="_blank" '
+            f'rel="noopener noreferrer">Google Scholar</a>') if uid else ""
+
+
 def team_cards():
     """The whole team as one grid of cards: name, role, and links where given.
     Ehsan first, then Shayan, then TEAM in the order Ehsan listed them."""
     lead = f'''<div class="person">
         <h3>{LEAD['name']}</h3>
         <p>Co-founder, Iran-LIFT &middot; Leader, {BIO_NAME}</p>
-        <p class="links"><a href="{LEAD['verify']}" target="_blank"
-          rel="noopener noreferrer">ORCID</a> &middot;
+        <p class="links">{scholar_link(LEAD['name'])} &middot; <a href="{LEAD['verify']}"
+          target="_blank" rel="noopener noreferrer">ORCID</a> &middot;
           <a href="mailto:{LEAD['email']}">{LEAD['email']}</a></p>
       </div>'''
     rest = [(INFO['name'], INFO['detail'])] + TEAM
-    cards = [lead] + [f'''<div class="person">
+    def card(name, role):
+        link = scholar_link(name)
+        link = f'\n        <p class="links">{link}</p>' if link else ""
+        return f'''<div class="person">
         <h3>{name}</h3>
-        <p>{role}</p>
-      </div>''' for name, role in rest]
+        <p>{role}</p>{link}
+      </div>'''
+    cards = [lead] + [card(name, role) for name, role in rest]
     return '<div class="people team">\n      ' + "\n      ".join(cards) + '\n    </div>'
 
 
-PAPERS_FILE = HERE / "papers.json"     # written weekly by fetch_papers.py
-PUBMED_ALL = ("https://pubmed.ncbi.nlm.nih.gov/?term=%22Ahi+EP%22%5BAuthor%5D"
-              "&sort=pubdate")
-
-
-def papers_html():
-    """The latest papers from papers.json. Team members' names are bold. With no
-    file yet, the section is left out rather than drawn empty."""
-    if not PAPERS_FILE.exists():
-        return ""
-    data = json.loads(PAPERS_FILE.read_text(encoding="utf-8"))
-    team = {n.split()[-1] for n in [LEAD['name'], INFO['name']] + [n for n, _ in TEAM]}
-    items = []
-    for p in data["papers"]:
-        names = p["authors"]
-        shown = names if len(names) <= 6 else names[:5] + ["et al."]
-        authors = ", ".join(f"<b>{esc(a)}</b>" if a.split()[0] in team else esc(a)
-                            for a in shown)
-        url = (f"https://doi.org/{p['doi']}" if p["doi"]
-               else f"https://pubmed.ncbi.nlm.nih.gov/{p['pmid']}/")
-        items.append(f'''<li><a class="paper-t" href="{esc(url)}" target="_blank"
-        rel="noopener noreferrer">{esc(p["title"].rstrip("."))}</a>
-        <span class="paper-a">{authors}</span>
-        <span class="paper-j mono">{esc(p["journal"])} &middot; {esc(p["year"])}</span></li>''')
-    return f'''<section id="papers">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Recent papers</h2>
-      <p class="big">The latest work of Dr. Ehsan Pashay Ahi, often with members of
-      our team (in bold).</p>
-    </div>
-    <ol class="papers" role="list">
-      {"".join(items)}
-    </ol>
-    <p class="caption">Updated every week from PubMed. <a href="{PUBMED_ALL}"
-      target="_blank" rel="noopener noreferrer">See all papers on PubMed</a>.</p>
-  </div>
-</section>
-
-<hr class="rule">
-
-'''
-
-
-def esc(s):
-    return html.escape(s, quote=True)
-
-
 OPPORTUNITIES = [
-    ("A first-author paper", "The aim of Stage&nbsp;1: every participant finishes with at least "
-                             "one first-author and one co-author paper."),
+    ("Contributions to scientific outputs",
+     "Authorship follows contribution. The aim of Stage&nbsp;1 is for every participant to "
+     "reach at least one first-author and one co-author publication."),
     ("A team in your niche", "Work with people who share your keywords: reading groups, "
                              "brainstorming, data analysis, writing and editing."),
     ("Lead a team", "Every team has at least one leader. Members of successful teams propose "
@@ -695,15 +668,6 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .team .person p{color:var(--graphite)}
 .team .links{font-size:.88rem}
 .dir-note{margin-block:clamp(22px,3vw,30px) 0;max-width:62ch}
-.papers{list-style:none;margin:0;padding:0;border-block-start:1px solid var(--grid-major)}
-.papers li{display:grid;gap:6px;padding-block:clamp(16px,2.2vw,22px);
-  border-block-end:1px solid var(--grid-minor)}
-.paper-t{font-weight:600;font-size:1.02rem;line-height:1.4;color:var(--graphite);
-  text-decoration:none;max-width:72ch}
-.paper-t:hover{text-decoration:underline}
-.paper-a{font-size:.9rem;color:var(--annotation)}
-.paper-a b{color:var(--graphite);font-weight:600}
-.paper-j{font-size:.72rem;letter-spacing:.06em;color:var(--annotation)}
 .dfields{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
 .dfield{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
   padding-block:14px;border-block-end:1px solid var(--grid-minor)}
@@ -1183,7 +1147,6 @@ the verdict, and DESIGN.md
 
 SECTIONS = [("what", "What this is"), ("who", "Our team"),
             ("bio", "Scientific directions"), ("gain", "Opportunities"),
-            ("papers", "Recent papers"),
             ("stages", "Three stages"), ("stations", "The 21 stations"),
             ("wait", "Why it takes months"), ("fields", "Who has registered"),
             ("run", "How it is run"), ("questions", "Questions"), ("register", "Register")]
@@ -1294,8 +1257,9 @@ def build():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Iran-LIFT &mdash; Bio-Related Fields (Stage 1: GoNDISHAPUR)</title>
-<meta name="description" content="Iran-LIFT is a diaspora-led, non-profit network connecting
-Iranian STEM researchers worldwide into small collaboration pods that publish together. This site
+<meta name="description" content="Iran-LIFT is a diaspora-led, non-profit network that matches
+STEM researchers worldwide into small teams and helps them enhance their scientific outputs
+through meaningful collaborations. This site
 serves its bio-related fields. Stage 1 is running. Registration is anonymous
 and free.">
 <meta name="robots" content="{robots}">
@@ -1319,8 +1283,9 @@ and free.">
 <section class="hero">
   <div class="wrap">
     <h1>Iranian scientists, scattered. One trace, twenty-one stations.</h1>
-    <p class="lede">Iran-LIFT matches Iranian researchers across the world by their own research
-    keywords, gathers them into small teams, and those teams publish. Stage&nbsp;1 is running now.
+    <p class="lede">Iran-LIFT matches researchers across the world by their own research
+    keywords, gathers them into small teams, and helps them enhance their scientific outputs
+    through meaningful collaborations. Stage&nbsp;1 is running now.
     <b>This site is for its bio-related fields.</b></p>
     <ul class="facts mono" role="list">
       <li>Non-profit</li><li>Anonymous</li><li>No fees, ever</li><li>Diaspora-led</li>
@@ -1354,7 +1319,7 @@ and free.">
       <p class="big">A non-profit network, started by Iranian researchers in Nordic and North
       American universities, that turns a scattered diaspora into working research teams.</p>
       <p>You enter your field and five to seven keywords. When enough people share a keyword,
-      a small team forms, picks its question and writes the paper. Authorship follows
+      a small team forms, picks its question and works on it together. Authorship follows
       contribution.</p>
       <p><b>Iran-LIFT is not governmental and not political.</b> It is run by researchers in the diaspora.
       Nobody is asked for their politics, and nobody is asked for their name.</p>
@@ -1407,7 +1372,7 @@ and free.">
 
 <hr class="rule">
 
-{papers_html()}<section id="stages">
+<section id="stages">
   <div class="wrap">
     <div class="sec-head">
       <h2>Three stages, one axis</h2>
@@ -1509,14 +1474,24 @@ and free.">
   <div class="wrap">
     <div class="sec-head"><h2>Questions people ask</h2></div>
     <dl class="faq">
-      <dt>How do I check this is real?</dt>
-      <dd>Open the <a href="#who">ORCID record</a> of {LEAD['name']}. It lists Iran-LIFT and
-        cannot be edited by outsiders.</dd>
-      <dt>What happens after I submit?</dt>
-      <dd>Your keywords go into a pool. When enough people share one, a team forms. This can
-        take several months.</dd>
-      <dt>Can I withdraw?</dt>
-      <dd>Yes. Write to the contact address below and ask for your entry to be removed.</dd>
+      <dt>How can I become more active?</dt>
+      <dd>Register and pick the contributions you can offer, from data analysis and writing to
+        leading a team. Members of successful teams propose the topics for the next round.</dd>
+      <dt>Can I introduce other participants?</dt>
+      <dd>Yes, please. Share the registration form with colleagues and friends who may be
+        interested.</dd>
+      <dt>Can researchers living in Iran join?</dt>
+      <dd>You can register: the form accepts affiliations inside Iran. Stage&nbsp;1 focuses on the
+        diaspora, and the second stage, Sci-MORGH, expands to researchers within Iran.</dd>
+      <dt>Can non-Iranian researchers participate?</dt>
+      <dd>Yes. Colleagues of any background are welcome as contributors on teams and as
+        mentors.</dd>
+      <dt>Who benefits most from joining?</dt>
+      <dd>Researchers looking for collaborators in their own niche, and especially those whose
+        studies or careers have been disrupted recently.</dd>
+      <dt>Are there any minimum requirements?</dt>
+      <dd>A STEM degree and five to seven keywords that describe your expertise. No fee, no
+        account.</dd>
       <dt>Is this connected to any government?</dt>
       <dd>No. Iran-LIFT is diaspora-led and non-profit, with no state affiliation or
         government funding.</dd>
@@ -1551,6 +1526,8 @@ and free.">
         <li><span class="k">Contact</span><span>Only shared if you opt in.</span></li>
         <li><span class="k">Governance</span><span><b>Diaspora-led and non-profit.</b>
           Not governmental, not political.</span></li>
+        <li><span class="k">Withdraw</span><span>Any time. Write to the contact address and
+          your entry is removed.</span></li>
         <li><span class="k">This site</span><span>Collects nothing. No cookies, no
           analytics.</span></li>
       </ul>

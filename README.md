@@ -58,7 +58,7 @@ itself is unchanged. Menu contents come from `SECTIONS`.
 ## Bio-Related Fields
 
 `BIO_FIELDS` near the top of `build.py` lists the six fields the site is for. `LEAD`, `INFO`
-and `TEAM` name the team shown in `#who`, and `OPPORTUNITIES` fills `#gain`. Everything else follows: the `#bio` section, the
+and `TEAM` name the team shown in `#who`, `SCHOLAR` holds their Google Scholar IDs, and `OPPORTUNITIES` fills `#gain`. Everything else follows: the `#bio` section, the
 share quoted in its caption, which pie slices and ranked bars carry green ink, and the roles
 printed in `#who`. Nothing is typed twice, so the copy and the figures cannot disagree.
 
@@ -94,13 +94,6 @@ one number and rerun.
 
 Longer content — the 21 stations, the three stages, the ten principles, the FAQ — is in plain
 Python lists in the same file, near the top.
-
-## Recent papers
-
-`#papers` lists Dr. Ehsan Pashay Ahi's five latest PubMed papers, with team members in bold.
-`fetch_papers.py` writes them to `papers.json`, and `build.py` renders them. The GitHub Action
-in `.github/workflows/papers.yml` runs both every Monday and commits only if something changed;
-run it by hand from the **Actions** tab. Visitors never contact PubMed, so the page stays static.
 
 ## Emblems
 
