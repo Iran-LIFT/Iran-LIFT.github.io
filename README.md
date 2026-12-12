@@ -145,7 +145,7 @@ iPhone before this goes public, since much of the audience is on one.
 
 ## Not done yet
 
-- No favicon, `404.html` or `robots.txt`.
+- No `404.html` or `robots.txt`. (The favicon, `favicon.svg`, is drawn from the logo's LIFT letters.)
 - Persian: the layout uses logical CSS properties throughout so it will mirror, but there are no
   `[dir="rtl"]` rules yet, so the hero trace will not flip. Persian copy needs a native speaker,
   not machine translation.

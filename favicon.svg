@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Iran-LIFT</title>
+  <rect width="64" height="64" rx="12" fill="#ffffff"/>
+  <g font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-style="italic"
+     font-size="26" stroke-width="2.4" paint-order="stroke fill" stroke-linejoin="round">
+    <text x="3" y="41" textLength="15" lengthAdjust="spacingAndGlyphs" fill="#8fcb7c" stroke="#1f3a14">L</text>
+    <text x="18" y="41" textLength="8" lengthAdjust="spacingAndGlyphs" fill="#ffffff" stroke="#222222">I</text>
+    <text x="27" y="41" textLength="13" lengthAdjust="spacingAndGlyphs" fill="#d51212" stroke="#5c0000">F</text>
+    <text x="41" y="41" textLength="15" lengthAdjust="spacingAndGlyphs" fill="#d51212" stroke="#5c0000">T</text>
+  </g>
+</svg>

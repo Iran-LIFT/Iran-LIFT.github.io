@@ -239,8 +239,8 @@ OPPORTUNITIES = [
                                      "opportunities and next positions."),
     ("A role in the next stages", "Active participants can take leadership or organising roles "
                                   "in Sci-MORGH and AVICENNA."),
-    ("Mentor, if you are not Iranian", "Non-Iranian colleagues are welcome as mentors and "
-                                       "contributors on teams."),
+    ("Open to colleagues of any background", "Non-Iranian colleagues are welcome as mentors "
+                                             "and contributors on teams."),
 ]
 
 
@@ -282,8 +282,8 @@ STAGES = [
                    "<b>S</b>cience &amp; <b>H</b>ealth for <b>A</b>cademic <b>P</b>artnerships "
                    "&amp; <b>U</b>nifying <b>R</b>esearch",
          aim="Build the global network.",
-         body="Diaspora-led core teams matched by shared keywords, writing and publishing "
-              "together. Two full rounds of articles. Non-Iranian colleagues are welcome as "
+         body="Diaspora-led core teams matched by shared keywords, working together on "
+              "scientific outputs in two full rounds. Non-Iranian colleagues are welcome as "
               "contributors.",
          deliver="Member directory, mentorship map, chapter leads, partner MoUs, code of "
                  "conduct, priority research themes, and an annual convening with two rounds of articles.",
@@ -1312,6 +1312,8 @@ serves its bio-related fields. Stage 1 is running. Registration is anonymous
 and free.">
 <meta name="robots" content="{robots}">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -1330,7 +1332,7 @@ and free.">
 <main>
 <section class="hero">
   <div class="wrap">
-    <h1>Iranian scientists, scattered. One trace, twenty-one stations.</h1>
+    <h1>Scattered scientists. One trace, twenty-one stations.</h1>
     <p class="lede">Iran-LIFT matches researchers across the world by their own research
     keywords, gathers them into small teams, and helps them enhance their scientific outputs
     through meaningful collaborations. Stage&nbsp;1 is running now.
@@ -1654,7 +1656,9 @@ def write_test(doc):
                  ('href="site.css">', f'href="../site.css">\n<link rel="stylesheet" href="styles.css?v={ver}">\n{early}'),
                  ('<script src="site.js"></script>',
                   f'<script src="../site.js"></script>\n<script src="styles.js?v={ver}"></script>'),
-                 ('href="./"', 'href="../"')]:
+                 ('href="./"', 'href="../"'),
+                 ('href="favicon.svg"', 'href="../favicon.svg"'),
+                 ('href="apple-touch-icon.png"', 'href="../apple-touch-icon.png"')]:
         if a not in t:
             raise SystemExit(f"test page: marker not found: {a[:40]}")
         t = t.replace(a, b)
