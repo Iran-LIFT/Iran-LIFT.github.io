@@ -343,3 +343,35 @@ html:is([data-style="institute"],[data-style="nordic"],[data-style="heritage"]) 
 html[data-style="microscopy"] .hstrip{color:#3fe0d0}
 html[data-style="story"] .hstrip{color:#fff}
 @media (max-width:420px){.hs-dots{gap:3px}.hs-dots i{inline-size:8px;block-size:8px}}
+
+/* ---------- phones: a calmer, more compact scale for every new style ---------- */
+@media (max-width:600px){
+  html:not([data-style="paper"]){font-size:93.75%}
+  html:not([data-style="paper"]) body{font-size:1rem;line-height:1.6}
+  html:not([data-style="paper"]) .nhead-in{min-block-size:54px;gap:12px}
+  html:not([data-style="paper"]) .nbrand .nmark{font-size:1.25rem}
+  html:not([data-style="paper"]) .ncta{padding:7px 13px;font-size:.92rem}
+  html:not([data-style="paper"]) .hero{padding-block:30px 34px!important}
+  html:not([data-style="paper"]) .hero h1{font-size:clamp(1.65rem,7.4vw,2rem);line-height:1.08;letter-spacing:-.02em}
+  html:not([data-style="paper"]) .hero .lede{font-size:.98rem;line-height:1.55;margin-block:14px 0}
+  html:not([data-style="paper"]) .hero .facts{gap:6px;margin-block-start:16px}
+  html:not([data-style="paper"]) .hero .facts li{font-size:.68rem;padding:3px 9px!important;letter-spacing:.06em}
+  html:not([data-style="paper"]) .hstrip{margin-block:16px 0;gap:6px 10px}
+  html:not([data-style="paper"]) .hs-dots{gap:4px}
+  html:not([data-style="paper"]) .hs-dots i{inline-size:8px;block-size:8px;border-width:1.2px}
+  html:not([data-style="paper"]) .hs-lbl{font-size:.7rem}
+  html:not([data-style="paper"]) .hero h1{margin-block-end:0}
+  html:not([data-style="paper"]) .hero .readout,html:not([data-style="paper"]) .hero .readout-foot{margin-block-start:0}
+  html:not([data-style="paper"]) .hero .readout-act{margin-block-start:20px}
+  html:not([data-style="paper"]) .hero .cta{padding:12px 18px;font-size:.95rem}
+  html:not([data-style="paper"]) .hero .cta-dest{font-size:.66rem}
+  html:not([data-style="paper"]) .hero-fig{max-inline-size:220px;margin:18px auto 0;justify-self:center}
+  html:not([data-style="paper"]) section{padding-block:44px!important}
+  html:not([data-style="paper"]) h2{font-size:1.5rem}
+  html:not([data-style="paper"]) .big{font-size:1.05rem;line-height:1.5}
+  html:not([data-style="paper"]) .sec-head{margin-block-end:18px}
+  html:not([data-style="paper"]) .person,html:not([data-style="paper"]) .plate div,
+  html:not([data-style="paper"]) .thr div{padding:14px 16px!important}
+  html:not([data-style="paper"]) .team,html:not([data-style="paper"]) .plate{gap:10px!important}
+  html:not([data-style="paper"]) .close blockquote{font-size:1.7rem}
+}
