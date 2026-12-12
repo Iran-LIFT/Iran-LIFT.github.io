@@ -1,4 +1,4 @@
-/* Style preview for the Iran-LIFT test page. Each style is "inspired by" a kind of site
+/* Site styles for Iran-LIFT (live: Atlas). Also used by the test page. Each style is "inspired by" a kind of site
    (an institute, a data portal, a journal, a heritage identity). No real logos, names or
    brand colours are used. "paper" is the live page and has no rules here. */
 
@@ -321,3 +321,4 @@ html[data-style="portal"] .nhead{border-block-end:4px solid #16365c}
 html[data-style="microscopy"] .nhead{border-block-end:2px solid #3fe0d0}
 html[data-style="microscopy"] .nhead .nnav a{color:#0b0e12}
 html[data-style="microscopy"] .nhead .nsub{color:#3a4652}
+@media (max-width:520px){.nsub{display:none}.nhead-in{flex-wrap:nowrap}}

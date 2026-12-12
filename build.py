@@ -155,6 +155,7 @@ TEAM = [
      "Countries, Bio-Related Fields"),
     ("Vahid Saqagandomabadi", "Scientific Network Administration, Bio-Related Fields"),
     ("Pooran Ghiasizadeh", "Student Network Administration, Bio-Related Fields"),
+    ("Dr. Olga Maslennikova", "Legal Advisor, Iran-LIFT"),
 ]
 
 
@@ -174,6 +175,7 @@ CONTACTS = {
     "Dr. Zeinab Ghasemishahrestani": "zeinab.ghasemishahrestani@uct.ac.za",
     "Vahid Saqagandomabadi": "vahid.saqagandomabadi@unipa.it",
     "Shayan Jalali": "shayan.jalali@utu.fi",
+    "Dr. Olga Maslennikova": "olga.maslennikova@docrates.com",
 }
 
 
@@ -226,6 +228,10 @@ def team_cards():
     cards = [lead] + [card(name, role) for name, role in rest]
     return '<div class="people team">\n      ' + "\n      ".join(cards) + '\n    </div>'
 
+
+# Scientific outputs and news are announced on LinkedIn; the site only points there
+# (Ehsan, 12 Dec 2026). A plain link: nothing is loaded from LinkedIn.
+OUTPUTS_URL = "https://www.linkedin.com/in/ehsan-pashay-ahi-co-founder-of-iran-lift-b3420038"
 
 OPPORTUNITIES = [
     ("Contributions to scientific outputs",
@@ -703,8 +709,11 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .team{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(18px,2.6vw,26px) clamp(20px,3vw,32px)}
 .team .person h3{font-size:1.08rem;line-height:1.3}
 .team .person p{color:var(--graphite)}
-.team .links{font-size:.88rem}
+.team .links{font-size:.88rem;overflow-wrap:anywhere}
 .dir-note{margin-block:clamp(22px,3vw,30px) 0;max-width:62ch}
+.btn-line{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;font-weight:600;
+  text-decoration:none;color:var(--recording);border:1.5px solid var(--recording);border-radius:var(--r,0)}
+.btn-line:hover{background:var(--recording);color:var(--paper)}
 .contacts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .contacts li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
 .contacts b{color:var(--graphite);font-weight:600}
@@ -1195,6 +1204,7 @@ the verdict, and DESIGN.md
 
 SECTIONS = [("what", "What this is"), ("who", "Our team"),
             ("bio", "Scientific directions"), ("gain", "Opportunities"),
+            ("outputs", "Outputs and news"),
             ("stages", "Three stages"), ("stations", "The 21 stations"),
             ("wait", "Why it takes months"), ("fields", "Who has registered"),
             ("run", "How it is run"), ("questions", "Questions"), ("register", "Register")]
@@ -1263,6 +1273,7 @@ def person_block(p, role_label):
 
 def build():
     _check_bio()
+    THEME_VER = _theme_ver()
     robots = "noindex,nofollow" if DRAFT else "index,follow"
     email_line = ('<p class="from-email">If you received our invitation email, sent '
                   f'{INVITE_DATE} from <b>ehsan.pashayahi@helsinki.fi</b>, this is the same '
@@ -1300,7 +1311,7 @@ def build():
     (HERE / "site.js").write_text(js, encoding="utf-8")
 
     doc = f'''<!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-style="{LIVE_STYLE}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1315,6 +1326,7 @@ and free.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="theme.css?v={THEME_VER}">
 </head>
 <body>
 {CONTRACT}
@@ -1417,6 +1429,19 @@ and free.">
     <div class="plate">
       {opps_html}
     </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="outputs">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Outputs and news</h2>
+      <p class="big">Scientific outputs and news from Iran-LIFT are shared on LinkedIn.</p>
+    </div>
+    <p><a class="btn-line" href="{OUTPUTS_URL}" target="_blank" rel="noopener noreferrer">See them on
+      LinkedIn <span aria-hidden="true">&rarr;</span></a></p>
   </div>
 </section>
 
@@ -1593,6 +1618,7 @@ and free.">
 </footer>
 
 <script src="site.js"></script>
+<script src="theme.js?v={THEME_VER}"></script>
 </body>
 </html>
 '''
@@ -1621,7 +1647,13 @@ and free.">
 
 
 TEST_DIR = HERE / "test"
-STYLES = [("paper", "Paper (live)"), ("institute", "Institute"), ("atlas", "Atlas"),
+
+
+def _theme_ver():
+    import hashlib
+    return hashlib.sha1(b"".join((HERE / f).read_bytes() for f in ("theme.css", "theme.js"))).hexdigest()[:8]
+LIVE_STYLE = "atlas"      # the look of the live page, chosen by the co-founders (12 Dec 2026)
+STYLES = [("paper", "Paper"), ("institute", "Institute"), ("atlas", "Atlas (live)"),
           ("portal", "Portal"), ("microscopy", "Microscopy"), ("journal", "Journal"),
           ("nordic", "Nordic"), ("story", "Story"), ("heritage", "Heritage")]
 
@@ -1632,7 +1664,7 @@ def write_test(doc):
     Its styles live in test/styles.css and test/styles.js, which are written by hand."""
     TEST_DIR.mkdir(exist_ok=True)
     keys = "|".join(k for k, _ in STYLES)
-    early = ('<script>(function(){var k="' + STYLES[0][0] + '",ok=/^(' + keys + ')$/;'
+    early = ('<script>(function(){var k="' + LIVE_STYLE + '",ok=/^(' + keys + ')$/;'
              'try{var u=new URLSearchParams(location.search).get("style");'
              'var s=u||localStorage.getItem("iranlift-style");if(s==="current")s="paper";'
              'if(ok.test(s))k=s}catch(e){}'
@@ -1645,17 +1677,17 @@ def write_test(doc):
            f'onchange="try{{localStorage.setItem(\'iranlift-style\',this.value)}}catch(e){{}}'
            f'var u=new window.URL(location.href);u.searchParams.set(\'style\',this.value);location.replace(u)">'
            f'{options}</select>'
-           f'<span class="sb-note">Nothing changes on the live site until one is chosen.</span>'
+           f'<span class="sb-note">The live site uses the style marked (live).</span>'
            f'</div></div>')
-    import hashlib
-    ver = hashlib.sha1(b"".join((TEST_DIR / f).read_bytes() for f in ("styles.css", "styles.js")
-                                if (TEST_DIR / f).exists())).hexdigest()[:8]
+    ver = _theme_ver()
     t = doc
     for a, b in [('<meta name="robots" content="index,follow">',
                   '<meta name="robots" content="noindex,nofollow">'),
-                 ('href="site.css">', f'href="../site.css">\n<link rel="stylesheet" href="styles.css?v={ver}">\n{early}'),
-                 ('<script src="site.js"></script>',
-                  f'<script src="../site.js"></script>\n<script src="styles.js?v={ver}"></script>'),
+                 (f'<html lang="en" dir="ltr" data-style="{LIVE_STYLE}">', '<html lang="en" dir="ltr">'),
+                 ('href="site.css">', 'href="../site.css">'),
+                 (f'href="theme.css?v={ver}">', f'href="../theme.css?v={ver}">\n{early}'),
+                 ('<script src="site.js"></script>', '<script src="../site.js"></script>'),
+                 (f'<script src="theme.js?v={ver}"></script>', f'<script src="../theme.js?v={ver}"></script>'),
                  ('href="./"', 'href="../"'),
                  ('href="favicon.svg"', 'href="../favicon.svg"'),
                  ('href="apple-touch-icon.png"', 'href="../apple-touch-icon.png"')]:

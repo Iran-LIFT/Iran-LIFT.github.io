@@ -31,6 +31,9 @@ an oversight — the project's own stated policy is to keep its public surface s
 index.html    the site — one page
 site.css      the stylesheet, shared by every page
 site.js       the script, shared by every page
+theme.css     the site styles (live: Atlas) and the new icon set
+theme.js      builds the header, icons and each style's signature piece
+favicon.svg   the tab icon, drawn from the logo's LIFT letters
 build.py      the generator — EDIT THIS, not the HTML
 assets/       three stage emblems, stored as alpha masks and coloured by CSS
               (generated — see Emblems below, do not hand-edit)
@@ -99,8 +102,8 @@ Python lists in the same file, near the top.
 
 `test/index.html` is the same page with a style switcher on top (Paper, which is the live look,
 Institute, Atlas, Portal, Microscopy, Journal, Nordic, Story and Heritage), so the co-founders can choose a new look before anything changes on the
-live page. `build.py` writes it from the live page; `test/styles.css` and `test/styles.js` hold
-the styles and the new icon set and are edited by hand. It is not linked from the site and is
+live page. `build.py` writes it from the live page. The styles live in `theme.css` and `theme.js` at the root,
+edited by hand, and `LIVE_STYLE` in `build.py` sets the live look (Atlas, chosen 12 Dec 2026). It is not linked from the site and is
 marked `noindex`. Open it at `/test/`, or link straight to one style with `/test/?style=heritage`.
 
 ## Emblems

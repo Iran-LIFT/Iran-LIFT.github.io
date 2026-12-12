@@ -1,4 +1,5 @@
-/* Style preview for the Iran-LIFT test page.
+/* Site styles for Iran-LIFT. The live page uses the style set in build.py (LIVE_STYLE);
+   the test page adds a dropdown to compare them all.
    The dropdown reloads the page with ?style=<name>, so every style starts from the same
    untouched page. "paper" is the live look and changes nothing. Every other style gets a
    new header and the site's own line-icon set, plus one signature piece each:
@@ -33,6 +34,7 @@
     fields: `<svg ${A}><path d="M12 3v9h9"/><path d="M20.5 15.5A9 9 0 1 1 8.5 3.7"/><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"/></svg>`,
     run: `<svg ${A}><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></svg>`,
     questions: `<svg ${A}><path d="M4 5h16v11H9l-4 3.5V16H4z"/><path d="M10 9a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4"/><circle cx="12" cy="14" r=".5" fill="currentColor"/></svg>`,
+    outputs: `<svg ${A}><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 15.5h5"/></svg>`,
     register: `<svg ${A}><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`,
     arrow: `<svg ${A}><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
   };
@@ -54,7 +56,7 @@
   const head = document.createElement("header");
   head.className = "nhead";
   head.innerHTML = `<div class="wrap nhead-in">
-      <a class="nbrand" href="../"><span class="mark nmark">${$(".masthead .mark")?.innerHTML || "Iran-LIFT"}</span><span class="nsub">Bio-Related Fields</span></a>
+      <a class="nbrand" href="${location.pathname.includes("/test/") ? "../" : "./"}"><span class="mark nmark">${$(".masthead .mark")?.innerHTML || "Iran-LIFT"}</span><span class="nsub">Bio-Related Fields</span></a>
       <nav class="nnav" aria-label="Sections">${nav}</nav>
       <a class="ncta" href="${form}" target="_blank" rel="noopener noreferrer">Join${ICONS.arrow}</a>
     </div>`;
