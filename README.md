@@ -11,6 +11,7 @@ publishes together. Stage 1 is **GoNDISHAPUR**.
 > outside it.
 
 > **Status: live.** Approved by the Iran-LIFT co-founders and released on 10 December 2026.
+> The Atlas style was chosen on 12 December 2026; `LIVE_STYLE` in `build.py` sets it.
 > `DRAFT = False` in `build.py`: no draft banner, and the page is open to search engines.
 
 ---
@@ -31,8 +32,8 @@ an oversight — the project's own stated policy is to keep its public surface s
 index.html    the site — one page
 site.css      the stylesheet, shared by every page
 site.js       the script, shared by every page
-theme.css     the site styles (live: Atlas) and the new icon set
-theme.js      builds the header, icons and each style's signature piece
+theme.css     the site style (Atlas), layered on site.css, and the icon set
+theme.js      builds the header, section icons, station strip and line globe
 favicon.svg   the tab icon, drawn from the logo's LIFT letters
 build.py      the generator — EDIT THIS, not the HTML
 assets/       three stage emblems, stored as alpha masks and coloured by CSS
@@ -97,14 +98,6 @@ one number and rerun.
 
 Longer content — the 21 stations, the three stages, the ten principles, the FAQ — is in plain
 Python lists in the same file, near the top.
-
-## Style preview (test page)
-
-`test/index.html` is the same page with a style switcher on top (Paper, which is the live look,
-Institute, Atlas, Portal, Microscopy, Journal, Nordic, Story and Heritage), so the co-founders can choose a new look before anything changes on the
-live page. `build.py` writes it from the live page. The styles live in `theme.css` and `theme.js` at the root,
-edited by hand, and `LIVE_STYLE` in `build.py` sets the live look (Atlas, chosen 12 Dec 2026). It is not linked from the site and is
-marked `noindex`. Open it at `/test/`, or link straight to one style with `/test/?style=heritage`.
 
 ## Emblems
 

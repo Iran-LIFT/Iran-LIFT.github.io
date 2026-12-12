@@ -1610,7 +1610,6 @@ and free.">
 '''
     OUT.write_text(doc, encoding="utf-8")
     print(f"wrote {OUT}  ({len(doc)//1024} KB)")
-    write_test(doc)
 
     # One page. Anything an earlier build left beside it is removed rather than
     # left behind for a stale link to find.
@@ -1632,58 +1631,10 @@ and free.">
     print(f"wrote {HERE / 'site.js'}   ({len(js)//1024} KB)")
 
 
-TEST_DIR = HERE / "test"
-
-
 def _theme_ver():
     import hashlib
     return hashlib.sha1(b"".join((HERE / f).read_bytes() for f in ("theme.css", "theme.js"))).hexdigest()[:8]
-LIVE_STYLE = "atlas"      # the look of the live page, chosen by the co-founders (12 Dec 2026)
-STYLES = [("paper", "Paper"), ("institute", "Institute"), ("atlas", "Atlas (live)"),
-          ("portal", "Portal"), ("microscopy", "Microscopy"), ("journal", "Journal"),
-          ("nordic", "Nordic"), ("story", "Story"), ("heritage", "Heritage")]
-
-
-def write_test(doc):
-    """test/index.html: the same page with a style switcher on top, for choosing a new
-    look before anything changes on the live page. Never indexed, never linked.
-    Its styles live in test/styles.css and test/styles.js, which are written by hand."""
-    TEST_DIR.mkdir(exist_ok=True)
-    keys = "|".join(k for k, _ in STYLES)
-    early = ('<script>(function(){var k="' + LIVE_STYLE + '",ok=/^(' + keys + ')$/;'
-             'try{var u=new URLSearchParams(location.search).get("style");'
-             'var s=u||localStorage.getItem("iranlift-style");if(s==="current")s="paper";'
-             'if(ok.test(s))k=s}catch(e){}'
-             'document.documentElement.dataset.style=k})()</script>')
-    options = "".join(f'<option value="{k}">Style: {label}</option>' for k, label in STYLES)
-    bar = (f'<div class="style-bar" role="region" aria-label="Style preview">'
-           f'<div class="style-bar-in"><span class="sb-tag">Test page</span>'
-           f'<label class="sb-lbl" for="styleSel">Choose a style to preview</label>'
-           f'<select id="styleSel" data-style-select '
-           f'onchange="try{{localStorage.setItem(\'iranlift-style\',this.value)}}catch(e){{}}'
-           f'var u=new window.URL(location.href);u.searchParams.set(\'style\',this.value);location.replace(u)">'
-           f'{options}</select>'
-           f'<span class="sb-note">The live site uses the style marked (live).</span>'
-           f'</div></div>')
-    ver = _theme_ver()
-    t = doc
-    for a, b in [('<meta name="robots" content="index,follow">',
-                  '<meta name="robots" content="noindex,nofollow">'),
-                 (f'<html lang="en" dir="ltr" data-style="{LIVE_STYLE}">', '<html lang="en" dir="ltr">'),
-                 ('href="site.css">', 'href="../site.css">'),
-                 (f'href="theme.css?v={ver}">', f'href="../theme.css?v={ver}">\n{early}'),
-                 ('<script src="site.js"></script>', '<script src="../site.js"></script>'),
-                 (f'<script src="theme.js?v={ver}"></script>', f'<script src="../theme.js?v={ver}"></script>'),
-                 ('href="./"', 'href="../"'),
-                 ('href="favicon.svg"', 'href="../favicon.svg"'),
-                 ('href="apple-touch-icon.png"', 'href="../apple-touch-icon.png"')]:
-        if a not in t:
-            raise SystemExit(f"test page: marker not found: {a[:40]}")
-        t = t.replace(a, b)
-    t = t.replace("<body>", "<body>\n" + bar, 1)
-    t = t.replace("<title>Iran-LIFT", "<title>[Test] Iran-LIFT", 1)
-    (TEST_DIR / "index.html").write_text(t, encoding="utf-8")
-    print(f"wrote {TEST_DIR / 'index.html'}  (style preview)")
+LIVE_STYLE = "atlas"      # the site style, chosen by the co-founders (12 Dec 2026); styles live in theme.css/theme.js
 
 
 if __name__ == "__main__":

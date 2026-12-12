@@ -1,24 +1,13 @@
-/* Site styles for Iran-LIFT. The live page uses the style set in build.py (LIVE_STYLE);
-   the test page adds a dropdown to compare them all.
-   The dropdown reloads the page with ?style=<name>, so every style starts from the same
-   untouched page. "paper" is the live look and changes nothing. Every other style gets a
-   new header and the site's own line-icon set, plus one signature piece each:
-   Institute (cell figure), Atlas (line globe), Portal (side menu), Microscopy (fluorescence
-   field), Journal (kicker), Nordic (horizon drawing), Story (chapters and scroll reveal),
-   Heritage (researcher network and pattern band). */
+/* Iran-LIFT site style (Atlas). Builds the header from the page's own section list, adds
+   the site's line icons to every section, the station strip in the hero, and the line
+   globe linking places where the team works. Without JS the page still reads in full. */
 (function () {
   "use strict";
   const root = document.documentElement;
   const style = root.dataset.style || "paper";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- switcher ---------- */
-  const sel = $("[data-style-select]");
-  if (sel) {
-    sel.value = style; /* the change itself is handled inline on the select, so it works even from cache */
-  }
   if (style === "paper") return;
 
   /* ---------- icons drawn for this site (24px grid, 1.6 stroke) ---------- */
@@ -72,7 +61,7 @@
   const done = $$("#stations .stn.done").length;
   const stns = Array.from({ length: total });
   const facts = $(".hero .facts");
-  if (total && facts && !["portal", "journal"].includes(style)) {
+  if (total && facts) {
     const strip = document.createElement("div");
     strip.className = "hstrip";
     strip.setAttribute("role", "img");
@@ -92,13 +81,6 @@
   };
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
-  /* ---------- Institute: cells beside the headline ---------- */
-  if (style === "institute" && hero) {
-    const pts = [[70, 80, 46], [175, 60, 34], [250, 130, 52], [120, 175, 40], [205, 230, 30], [60, 250, 36], [300, 245, 26]];
-    figure("cells", `<svg viewBox="0 0 360 300">${pts.map(([x, y, r], i) =>
-      `<circle cx="${x}" cy="${y}" r="${r}" class="cell"/><circle cx="${x + r * .15}" cy="${y - r * .1}" r="${r * .36}" class="nuc${i % 3 ? "" : " hot"}"/>`).join("")}</svg>`);
-  }
 
   /* ---------- Atlas: a line globe linking places where the team works ---------- */
   if (style === "atlas" && hero) {
@@ -127,112 +109,4 @@
     figure("globe", `<svg viewBox="0 0 320 320"><circle class="disc" cx="${C}" cy="${C}" r="${R}"/><g class="grat">${grat}</g>${arcs}${dots}</svg>`);
   }
 
-  /* ---------- Portal: side menu with every section ---------- */
-  if (style === "portal") {
-    const main = $("main");
-    const side = document.createElement("aside");
-    side.className = "pside";
-    side.setAttribute("aria-label", "On this page");
-    side.innerHTML = `<p class="pside-h">On this page</p><ul>${links.map((a) => `<li><a href="${a.getAttribute("href")}">${a.textContent}</a></li>`).join("")}</ul>`;
-    const body = document.createElement("div");
-    body.className = "pbody";
-    while (main.firstChild) body.append(main.firstChild);
-    main.classList.add("pmain");
-    main.append(side, body);
-    const k = document.createElement("p");
-    k.className = "pkicker";
-    k.textContent = "Iran-LIFT  /  Bio-Related Fields  /  Stage 1: GoNDISHAPUR";
-    hero?.prepend(k);
-  }
-
-  /* ---------- Microscopy: a fluorescence field beside the headline ---------- */
-  if (style === "microscopy" && hero) {
-    let cells = "", puncta = "";
-    for (let i = 0; i < 14; i++) {
-      const x = 30 + rnd() * 300, y = 30 + rnd() * 240, r = 20 + rnd() * 22, rot = rnd() * 180;
-      cells += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${rot.toFixed(0)})"><ellipse class="mem" rx="${(r * 1.25).toFixed(0)}" ry="${r.toFixed(0)}"/><ellipse class="nuc" cx="${(r * .1).toFixed(0)}" rx="${(r * .5).toFixed(0)}" ry="${(r * .42).toFixed(0)}"/></g>`;
-      for (let j = 0; j < 4; j++) puncta += `<circle class="pun" cx="${(x + (rnd() - .5) * r * 2).toFixed(0)}" cy="${(y + (rnd() - .5) * r * 1.6).toFixed(0)}" r="${(1.2 + rnd() * 1.8).toFixed(1)}"/>`;
-    }
-    figure("micro", `<svg viewBox="0 0 360 300">
-      <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <rect width="360" height="300" class="field"/><g filter="url(#glow)">${cells}${puncta}</g>
-      <rect x="282" y="270" width="54" height="4" class="bar"/><text x="309" y="263" class="lbl" text-anchor="middle">20 µm</text>
-      <text x="14" y="22" class="lbl">CH1 · CH2 · CH3 · MERGE</text></svg>`);
-  }
-
-  /* ---------- Journal: a kicker line above the headline ---------- */
-  if (style === "journal" && hero) {
-    const k = document.createElement("p");
-    k.className = "jkicker";
-    k.textContent = "Stage 1 · GoNDISHAPUR · Station 5 of 21";
-    hero.prepend(k);
-  }
-
-  /* ---------- Nordic: a quiet horizon under the headline ---------- */
-  if (style === "nordic" && heroSec) {
-    let isl = "";
-    [[120, 30, 10], [300, 60, 16], [520, 40, 12], [760, 90, 22], [1010, 50, 13]].forEach(([x, w, h]) => {
-      isl += `<path class="isl" d="M${x - w} 140 Q${x} ${140 - h * 2} ${x + w} 140z"/>`;
-      for (let t = 0; t < 3; t++) { const tx = x - w * .5 + t * w * .45; isl += `<path class="pine" d="M${tx} ${140 - h * 1.2} l-5 ${h * .9} h10z"/>`; }
-    });
-    const waves = [150, 160, 172].map((y, i) => `<path class="wave" d="M0 ${y} Q 150 ${y - 3} 300 ${y} T 600 ${y} T 900 ${y} T 1200 ${y}" style="opacity:${.7 - i * .2}"/>`).join("");
-    const band = document.createElement("div");
-    band.className = "horizon";
-    band.setAttribute("aria-hidden", "true");
-    band.innerHTML = `<svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMax slice"><circle class="sun" cx="930" cy="96" r="34"/>${isl}<path class="line" d="M0 140H1200"/>${waves}</svg>`;
-    heroSec.append(band);
-  }
-
-  /* ---------- Story: chapters, a reading bar and gentle reveal ---------- */
-  if (style === "story") {
-    const bar = document.createElement("div");
-    bar.className = "sbar";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.append(bar);
-    const upd = () => {
-      const h = document.documentElement;
-      bar.style.transform = `scaleX(${Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))})`;
-    };
-    addEventListener("scroll", upd, { passive: true }); upd();
-    let n = 0;
-    $$("main section[id]").forEach((sec) => {
-      const h = $("h2", sec);
-      if (!h) return;
-      n += 1;
-      const c = document.createElement("span");
-      c.className = "chap";
-      c.textContent = "Chapter " + String(n).padStart(2, "0");
-      h.before(c);
-    });
-    const cue = document.createElement("a");
-    cue.className = "scue";
-    cue.href = "#what";
-    cue.innerHTML = `Begin the story <svg ${A}><path d="M12 5v14M6 13l6 6 6-6"/></svg>`;
-    hero?.append(cue);
-    if (!reduce && "IntersectionObserver" in window) {
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
-      $$("main section[id] .wrap").forEach((w) => { w.classList.add("rv"); io.observe(w); });
-    }
-  }
-
-  /* ---------- Heritage: researchers linked by shared keywords ---------- */
-  if (style === "heritage" && heroSec) {
-    seed = 7;
-    const W = 1200, H = 520, N = 46, nodes = [];
-    for (let i = 0; i < N; i++) nodes.push([rnd() * W, rnd() * H, rnd() < .18]);
-    let lines = "";
-    nodes.forEach((a, i) => nodes.slice(i + 1).forEach((b) => {
-      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 170) lines += `<line x1="${a[0] | 0}" y1="${a[1] | 0}" x2="${b[0] | 0}" y2="${b[1] | 0}"/>`;
-    }));
-    const dots = nodes.map(([x, y, red], i) => `<circle cx="${x | 0}" cy="${y | 0}" r="${red ? 6 : 3.5}" class="${red ? "nr" : "ng"}" style="--d:${(i % 9) * .4}s"/>`).join("");
-    const net = document.createElement("div");
-    net.className = "hnet";
-    net.setAttribute("aria-hidden", "true");
-    net.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><g class="nl">${lines}</g>${dots}</svg>`;
-    heroSec.prepend(net);
-    const band = document.createElement("div");
-    band.className = "girih";
-    band.setAttribute("aria-hidden", "true");
-    heroSec.after(band);
-  }
 })();
