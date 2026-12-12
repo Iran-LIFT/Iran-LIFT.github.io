@@ -21,11 +21,8 @@ html:not([data-style="paper"]) .railbar{display:none!important}
 .nhead-in{display:flex;align-items:center;gap:18px 26px;min-block-size:64px;flex-wrap:wrap;
   padding-block:8px}
 .nbrand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:inherit}
-.nbrand .nmark{font-size:1.3rem}
+.nbrand .nmark{font-size:1.5rem}
 .nsub{font-size:.82rem;opacity:.75}
-/* dark headers: the logo sits on its own light plate, so its colours stay exactly as they are */
-html:is([data-style="portal"],[data-style="microscopy"]) .nbrand .nmark{background:#fff;
-  padding:3px 10px 4px;border-radius:6px}
 .nnav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-inline-start:auto}
 .nnav a{color:inherit;text-decoration:none;font-size:.95rem;padding-block:4px;
   border-block-end:2px solid transparent}
@@ -91,7 +88,7 @@ html[data-style="portal"]{
   --grid-major:#cfd8e0; --grid-minor:#e9eef2; --line:#c9d4de;
   --recording:#1f5fa8; --unrecorded:#8c99a5; --projected:#b8452b;
   --accent:#1f5fa8; --accent-2:#174a85; --on-accent:#fff;
-  --ink-green:#9fd0ff; --ink-red:#ffb3a1; --hd-bg:#16365c; --hd-ink:#fff;
+  --ink-green:#1f5fa8; --ink-red:#b8452b; --hd-bg:#ffffff; --hd-ink:#16365c;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --mono:var(--sans); --r:3px}
 html[data-style="portal"] body{font-size:.98rem;line-height:1.55}
@@ -223,7 +220,7 @@ html[data-style="microscopy"]{
   --grid-major:#24303b; --grid-minor:#161d24; --line:#24303b;
   --recording:#3fe0d0; --unrecorded:#5d6b78; --projected:#ff5fa8;
   --accent:#3fe0d0; --accent-2:#2bc4b5; --on-accent:#05211e;
-  --ink-green:#3fe0d0; --ink-red:#ff5fa8; --hd-bg:#0b0e12; --hd-ink:#e7edf3;
+  --ink-green:#3fe0d0; --ink-red:#ff5fa8; --hd-bg:#f4f7f9; --hd-ink:#0b0e12;
   --mono:"Martian Mono",ui-monospace,monospace; --r:4px; color-scheme:dark}
 html[data-style="microscopy"] body{color:var(--graphite)}
 html[data-style="microscopy"] a{color:#7fefe4}
@@ -318,3 +315,9 @@ html[data-style="story"] .rv.in{opacity:1;transform:none}
 html[data-style="story"] .close{background:#111418;color:#fff}
 html:not([data-style="paper"]) .facts li::before{display:none}
 html[data-style="microscopy"] .ncta,html[data-style="microscopy"] .cta{color:#05211e}
+
+/* the logo is the same in every style: light header, same size, original colours */
+html[data-style="portal"] .nhead{border-block-end:4px solid #16365c}
+html[data-style="microscopy"] .nhead{border-block-end:2px solid #3fe0d0}
+html[data-style="microscopy"] .nhead .nnav a{color:#0b0e12}
+html[data-style="microscopy"] .nhead .nsub{color:#3a4652}
