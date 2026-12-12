@@ -173,6 +173,7 @@ SCHOLAR = {
 CONTACTS = {
     "Dr. Zeinab Ghasemishahrestani": "zeinab.ghasemishahrestani@uct.ac.za",
     "Vahid Saqagandomabadi": "vahid.saqagandomabadi@unipa.it",
+    "Shayan Jalali": "shayan.jalali@utu.fi",
 }
 
 
