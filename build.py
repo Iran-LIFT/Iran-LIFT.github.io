@@ -177,6 +177,15 @@ CONTACTS = {
 }
 
 
+def contact_list():
+    """The three first contacts, with their addresses shown in full."""
+    rows = [(LEAD['name'], LEAD['email']),
+            ("Dr. Zeinab Ghasemishahrestani", CONTACTS["Dr. Zeinab Ghasemishahrestani"]),
+            ("Vahid Saqagandomabadi", CONTACTS["Vahid Saqagandomabadi"])]
+    return ('<ul class="contacts">' + "".join(
+        f'<li><b>{n}</b> <a href="mailto:{e}">{e}</a></li>' for n, e in rows) + '</ul>')
+
+
 def scholar_link(name):
     uid = SCHOLAR.get(name)
     return (f'<a href="https://scholar.google.com/citations?user={uid}" target="_blank" '
@@ -680,6 +689,11 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .team .person p{color:var(--graphite)}
 .team .links{font-size:.88rem}
 .dir-note{margin-block:clamp(22px,3vw,30px) 0;max-width:62ch}
+.contacts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.contacts li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.contacts b{color:var(--graphite);font-weight:600}
+.reg-contact{margin-block-start:26px;padding-block-start:18px;border-block-start:1px solid var(--grid-major)}
+.reg-contact .mono{margin:0;color:var(--annotation);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
 .dfields{display:grid;gap:0;border-block-start:1px solid var(--grid-major)}
 .dfield{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
   padding-block:14px;border-block-end:1px solid var(--grid-minor)}
@@ -1508,10 +1522,8 @@ and free.">
       <dd>No. Iran-LIFT is diaspora-led and non-profit, with no state affiliation or
         government funding.</dd>
       <dt>Who do I write to?</dt>
-      <dd>Every member of the team can be reached. For a first contact, please write to
-        <a href="mailto:{LEAD['email']}">{LEAD['name']}</a>,
-        <a href="mailto:{CONTACTS['Dr. Zeinab Ghasemishahrestani']}">Dr. Zeinab Ghasemishahrestani</a>
-        or <a href="mailto:{CONTACTS['Vahid Saqagandomabadi']}">Vahid Saqagandomabadi</a>.</dd>
+      <dd>Every member of the team can be reached. For a first contact, please write to one
+        of these three:{contact_list()}</dd>
     </dl>
   </div>
 </section>
@@ -1532,6 +1544,7 @@ and free.">
         <p class="small-note" style="margin-block-start:12px">Form not opening? Google is
         blocked on some networks. <a href="mailto:{LEAD['email']}">Register by email</a>
         instead.</p>
+        <div class="reg-contact"><p class="mono">Questions? Write to</p>{contact_list()}</div>
       </div>
       <ul class="honest" role="list">
         <li><span class="k">Identity</span><span>No name, no affiliation, no account.</span></li>
