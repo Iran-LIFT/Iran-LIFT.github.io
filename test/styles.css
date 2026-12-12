@@ -1,0 +1,198 @@
+/* Style preview for the Iran-LIFT test page. Each style is "inspired by" a kind of site
+   (an institute, a data portal, a journal, a heritage identity). No real logos, names or
+   brand colours are used. "current" is the live page and has no rules here. */
+
+/* ================= switcher bar (every style) ================= */
+.style-bar{position:sticky;top:0;z-index:60;background:#1d2125;color:#e9ecef;
+  font:500 .86rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
+.style-bar-in{max-width:1240px;margin-inline:auto;padding:8px clamp(14px,4vw,40px);
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.sb-tag{background:#f2c94c;color:#3b2f00;border-radius:4px;padding:3px 8px;font-weight:700;
+  font-size:.74rem;letter-spacing:.04em;text-transform:uppercase}
+.sb-lbl{opacity:.75}
+.sb-btns{display:flex;flex-wrap:wrap;gap:6px}
+.sb-btns button{font:inherit;color:inherit;background:transparent;cursor:pointer;
+  border:1px solid #4a5157;border-radius:999px;padding:5px 13px}
+.sb-btns button:hover{border-color:#9aa3aa}
+.sb-btns button[aria-pressed="true"]{background:#e9ecef;color:#1d2125;border-color:#e9ecef}
+html:not([data-style="current"]) .railbar{display:none!important}
+
+/* ================= shared parts of the new styles ================= */
+.nhead{position:relative;z-index:50;background:var(--hd-bg);color:var(--hd-ink);
+  border-block-end:1px solid var(--line)}
+.nhead-in{display:flex;align-items:center;gap:18px 26px;min-block-size:64px;flex-wrap:wrap;
+  padding-block:8px}
+.nbrand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:inherit}
+.nbrand .nmark{font-weight:800;font-size:1.3rem;letter-spacing:-.01em}
+.nbrand .nmark .ir{font-style:italic}
+.nbrand .nmark .l,.nbrand .nmark .i{color:var(--ink-green)}
+.nbrand .nmark .f,.nbrand .nmark .t{color:var(--ink-red)}
+.nsub{font-size:.82rem;opacity:.75}
+.nnav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-inline-start:auto}
+.nnav a{color:inherit;text-decoration:none;font-size:.95rem;padding-block:4px;
+  border-block-end:2px solid transparent}
+.nnav a:hover{border-block-end-color:currentColor}
+.ncta{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;
+  background:var(--accent);color:var(--on-accent);padding:9px 16px;border-radius:var(--r)}
+.ncta svg,.sicon svg{inline-size:1.15em;block-size:1.15em;flex:none}
+@media (max-width:820px){.nnav{display:none}.ncta{margin-inline-start:auto}}
+.sicon{display:inline-flex;align-items:center;justify-content:center;vertical-align:-.12em;
+  margin-inline-end:.45em;color:var(--accent)}
+.sicon svg{inline-size:.9em;block-size:.9em}
+
+html:not([data-style="current"]) body{background:var(--paper);background-image:none;
+  font-family:var(--sans)}
+html:not([data-style="current"]) h1,html:not([data-style="current"]) h2,
+html:not([data-style="current"]) h3,html:not([data-style="current"]) .close blockquote,
+html:not([data-style="current"]) .faq dt,html:not([data-style="current"]) .cta{font-stretch:100%}
+html[data-style="institute"] .hero .readout,html[data-style="institute"] .hero .pen-note,
+html[data-style="heritage"] .hero .readout,html[data-style="heritage"] .hero .pen-note{display:none}
+html:not([data-style="current"]) .cta{background:var(--accent);color:var(--on-accent);
+  border-radius:var(--r)}
+html:not([data-style="current"]) .cta:hover{background:var(--accent-2)}
+html:not([data-style="current"]) .hero{padding-block:clamp(36px,6vw,80px)}
+
+/* ================= Institute (calm research-institute look) ================= */
+html[data-style="institute"]{
+  --paper:#ffffff; --graphite:#1f2a30; --annotation:#5b6870;
+  --grid-major:#dfe5e8; --grid-minor:#eef2f4; --line:#e3e8eb;
+  --recording:#0a7a72; --unrecorded:#9aa5ab; --projected:#c2553a;
+  --accent:#0a7a72; --accent-2:#08625c; --on-accent:#fff;
+  --ink-green:#0a7a72; --ink-red:#c2553a; --hd-bg:#ffffff; --hd-ink:#1f2a30;
+  --mono:var(--sans); --r:6px}
+html[data-style="institute"] h1,html[data-style="institute"] h2{font-weight:650;letter-spacing:-.015em}
+html[data-style="institute"] .hero{background:#f3f7f8}
+html[data-style="institute"] .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:24px 56px;align-items:center}
+html[data-style="institute"] .hero .wrap>*:not(.hero-fig){grid-column:1}
+html[data-style="institute"] .hero-fig{grid-column:2;grid-row:1/span 4}
+html[data-style="institute"] .hero-fig svg{inline-size:100%;block-size:auto}
+html[data-style="institute"] .hero-fig .cell{fill:#dff0ee;stroke:#9fcfca;stroke-width:1.5}
+html[data-style="institute"] .hero-fig .nuc{fill:#7fbdb6}
+html[data-style="institute"] .hero-fig .nuc.hot{fill:#c2553a}
+@media (max-width:820px){html[data-style="institute"] .hero .wrap{grid-template-columns:1fr}
+  html[data-style="institute"] .hero-fig{grid-column:1;grid-row:auto;max-inline-size:320px}}
+html[data-style="institute"] .facts li{border:0;background:#e3efee;color:#08625c;
+  border-radius:999px;padding:4px 12px!important;font-size:.82rem}
+html[data-style="institute"] .band{background:#f7f9fa;border-color:var(--line)}
+html[data-style="institute"] .rule{border-top-color:transparent}
+html[data-style="institute"] .person,html[data-style="institute"] .plate div,
+html[data-style="institute"] .thr div{background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:18px 20px}
+html[data-style="institute"] .plate{gap:16px}
+html[data-style="institute"] .team{gap:16px}
+html[data-style="institute"] .sicon{background:#e3efee;border-radius:10px;padding:.22em}
+
+/* ================= Portal (dense data-portal look) ================= */
+html[data-style="portal"]{
+  --paper:#ffffff; --graphite:#1b1f23; --annotation:#4f5b66;
+  --grid-major:#cfd8e0; --grid-minor:#e9eef2; --line:#c9d4de;
+  --recording:#1f5fa8; --unrecorded:#8c99a5; --projected:#b8452b;
+  --accent:#1f5fa8; --accent-2:#174a85; --on-accent:#fff;
+  --ink-green:#9fd0ff; --ink-red:#ffb3a1; --hd-bg:#16365c; --hd-ink:#fff;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:var(--sans); --r:3px}
+html[data-style="portal"] body{font-size:.98rem;line-height:1.55}
+html[data-style="portal"] h1{font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:600;max-width:none}
+html[data-style="portal"] h2{font-size:1.32rem;font-weight:600;background:#e8eff6;
+  border-inline-start:4px solid var(--accent);padding:8px 12px;margin-block-end:4px}
+html[data-style="portal"] h3{font-weight:600}
+html[data-style="portal"] .big{font-size:1.02rem;max-width:80ch}
+html[data-style="portal"] .sec-head{margin-block-end:18px}
+html[data-style="portal"] .lead-2col{grid-template-columns:1fr;gap:10px}
+html[data-style="portal"] section,html[data-style="portal"] .band{padding-block:22px!important;
+  border:0;background:none}
+html[data-style="portal"] .rule{display:none}
+html[data-style="portal"] .hero{background:#eef3f8;border:1px solid var(--line);margin:16px 0 8px;
+  padding:22px 0!important}
+html[data-style="portal"] .pkicker{font-size:.82rem;color:var(--annotation);margin:0 0 6px}
+html[data-style="portal"] .facts li{font-size:.82rem;border-color:var(--line)}
+html[data-style="portal"] .pmain{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;
+  max-width:1240px;margin-inline:auto;padding-inline:clamp(14px,3vw,32px)}
+html[data-style="portal"] .pmain .wrap{padding-inline:0;max-width:none}
+html[data-style="portal"] .pside{position:sticky;top:120px;align-self:start;margin-block-start:16px;
+  border:1px solid var(--line);font-size:.9rem}
+html[data-style="portal"] .pside-h{margin:0;background:#16365c;color:#fff;padding:8px 12px;font-weight:600}
+html[data-style="portal"] .pside ul{list-style:none;margin:0;padding:6px 0}
+html[data-style="portal"] .pside a{display:block;padding:5px 12px;color:var(--accent);text-decoration:none}
+html[data-style="portal"] .pside a:hover{background:#e8eff6;text-decoration:underline}
+@media (max-width:900px){html[data-style="portal"] .pmain{grid-template-columns:1fr}
+  html[data-style="portal"] .pside{position:static}}
+html[data-style="portal"] .person,html[data-style="portal"] .plate div,
+html[data-style="portal"] .thr div{border:1px solid var(--line);padding:12px 14px;border-radius:0}
+html[data-style="portal"] .plate,html[data-style="portal"] .team{gap:10px}
+html[data-style="portal"] .sicon{color:var(--accent)}
+html[data-style="portal"] .close{padding-block:40px!important}
+html[data-style="portal"] .close blockquote{font-size:1.6rem;font-weight:600}
+html[data-style="portal"] footer{background:#16365c;color:#dfe8f1}
+html[data-style="portal"] footer a{color:#9fd0ff}
+
+/* ================= Journal (editorial look) ================= */
+html[data-style="journal"]{
+  --paper:#fdfcf9; --graphite:#141414; --annotation:#555;
+  --grid-major:#1a1a1a; --grid-minor:#e6e3dc; --line:#1a1a1a;
+  --recording:#8e1b2f; --unrecorded:#8a8a8a; --projected:#8e1b2f;
+  --accent:#8e1b2f; --accent-2:#6f1424; --on-accent:#fff;
+  --ink-green:#141414; --ink-red:#8e1b2f; --hd-bg:#fdfcf9; --hd-ink:#141414;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --mono:var(--sans); --r:0}
+html[data-style="journal"] .nhead{border-block-end:3px double #141414}
+html[data-style="journal"] .nbrand .nmark{font-family:var(--serif);font-weight:700;font-size:1.5rem}
+html[data-style="journal"] h1,html[data-style="journal"] h2,html[data-style="journal"] h3,
+html[data-style="journal"] .close blockquote,html[data-style="journal"] .big{font-family:var(--serif)}
+html[data-style="journal"] h1{font-weight:700;font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.02;
+  letter-spacing:-.01em;max-width:16ch}
+html[data-style="journal"] h2{font-weight:700;letter-spacing:-.005em;border-block-start:1px solid #141414;
+  padding-block-start:12px}
+html[data-style="journal"] .jkicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;
+  color:var(--accent);font-weight:700;margin:0 0 14px}
+html[data-style="journal"] .lede{font-family:var(--serif);font-size:1.25rem;line-height:1.55;max-width:60ch}
+html[data-style="journal"] .lede::first-letter{float:left;font-size:3.4em;line-height:.85;
+  padding:.06em .08em 0 0;color:var(--accent);font-weight:700}
+html[data-style="journal"] .facts li{text-transform:uppercase;letter-spacing:.1em;font-size:.72rem}
+html[data-style="journal"] .band{background:none;border-color:transparent}
+html[data-style="journal"] .rule{border-top:1px solid #d8d4cb}
+html[data-style="journal"] .lead-2col>div{columns:2 22ch;column-gap:36px}
+html[data-style="journal"] .lead-2col>div .big{column-span:all}
+html[data-style="journal"] .person{border-top:1px solid #141414}
+html[data-style="journal"] .sicon{display:none}
+html[data-style="journal"] .close blockquote{font-style:italic;font-weight:400}
+html[data-style="journal"] .cta{text-transform:uppercase;letter-spacing:.08em;font-size:.86rem}
+
+/* ================= Heritage (network and Persian heritage identity) ================= */
+html[data-style="heritage"]{
+  --paper:#fbf7ef; --graphite:#1e2a24; --annotation:#5d6660;
+  --grid-major:#e2d9c6; --grid-minor:#efe8da; --line:#e2d9c6;
+  --recording:#13804f; --unrecorded:#9b9a8f; --projected:#c8302f;
+  --accent:#13804f; --accent-2:#0f6a41; --on-accent:#fff;
+  --ink-green:#13804f; --ink-red:#c8302f; --hd-bg:#fbf7ef; --hd-ink:#1e2a24;
+  --mono:var(--sans); --r:999px}
+html[data-style="heritage"] .hero{position:relative;overflow:hidden;background:#f4eddd;
+  padding-block:clamp(60px,9vw,130px)!important}
+html[data-style="heritage"] .hero .wrap{position:relative;z-index:1}
+html[data-style="heritage"] .hnet{position:absolute;inset:0;opacity:.5;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 55%);mask-image:linear-gradient(to right,transparent 0,#000 55%)}
+html[data-style="heritage"] .hnet svg{inline-size:100%;block-size:100%}
+html[data-style="heritage"] .hnet .nl line{stroke:#b9ad93;stroke-width:1}
+html[data-style="heritage"] .hnet .ng{fill:#13804f}
+html[data-style="heritage"] .hnet .nr{fill:#c8302f}
+@media (prefers-reduced-motion:no-preference){
+  html[data-style="heritage"] .hnet circle{animation:pulse 3.6s ease-in-out infinite;animation-delay:var(--d)}
+  @keyframes pulse{50%{opacity:.35}}}
+html[data-style="heritage"] .hero h1{max-width:18ch}
+html[data-style="heritage"] .hero .lede{background:rgba(251,247,239,.85);padding:10px 14px;
+  border-radius:12px;max-width:58ch}
+html[data-style="heritage"] .girih{block-size:22px;background-color:#13804f;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22' viewBox='0 0 44 22'%3E%3Cg fill='none' stroke='%23fbf7ef' stroke-width='1.4'%3E%3Cpath d='M11 1l4 6h7l-4 4 4 4h-7l-4 6-4-6H0l4-4-4-4h7z'/%3E%3Cpath d='M33 1l4 6h7l-4 4 4 4h-7l-4 6-4-6h-7l4-4-4-4h7z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:44px 22px}
+html[data-style="heritage"] h2{font-weight:750}
+html[data-style="heritage"] .band{background:#f6f0e3;border-color:var(--line)}
+html[data-style="heritage"] .sicon{background:#13804f;color:#fbf7ef;border-radius:50%;padding:.24em}
+html[data-style="heritage"] .person,html[data-style="heritage"] .plate div{background:#fffdf8;
+  border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+html[data-style="heritage"] .plate,html[data-style="heritage"] .team{gap:16px}
+html[data-style="heritage"] .emblem{inline-size:200px!important}
+html[data-style="heritage"] .facts li{border:1px solid #c9bfa8;border-radius:999px;padding:4px 12px!important;
+  font-size:.82rem}
+html[data-style="heritage"] .close{background:#1e2a24;color:#fbf7ef}
+html[data-style="institute"] .facts li::before,html[data-style="heritage"] .facts li::before{display:none}

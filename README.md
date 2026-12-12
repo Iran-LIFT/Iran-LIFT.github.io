@@ -95,6 +95,14 @@ one number and rerun.
 Longer content — the 21 stations, the three stages, the ten principles, the FAQ — is in plain
 Python lists in the same file, near the top.
 
+## Style preview (test page)
+
+`test/index.html` is the same page with a style switcher on top (Current, Institute, Portal,
+Journal, Heritage), so the co-founders can choose a new look before anything changes on the
+live page. `build.py` writes it from the live page; `test/styles.css` and `test/styles.js` hold
+the styles and the new icon set and are edited by hand. It is not linked from the site and is
+marked `noindex`. Open it at `/test/`, or link straight to one style with `/test/?style=heritage`.
+
 ## Emblems
 
 The three stage emblems are **alpha masks, not pictures**. The site fills each mask with that

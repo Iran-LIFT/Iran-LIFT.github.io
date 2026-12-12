@@ -1558,6 +1558,7 @@ and free.">
 '''
     OUT.write_text(doc, encoding="utf-8")
     print(f"wrote {OUT}  ({len(doc)//1024} KB)")
+    write_test(doc)
 
     # One page. Anything an earlier build left beside it is removed rather than
     # left behind for a stale link to find.
@@ -1577,6 +1578,43 @@ and free.">
             pass
     print(f"wrote {HERE / 'site.css'}  ({len(CSS)//1024} KB)")
     print(f"wrote {HERE / 'site.js'}   ({len(js)//1024} KB)")
+
+
+TEST_DIR = HERE / "test"
+STYLES = [("current", "Current"), ("institute", "Institute"), ("portal", "Portal"),
+          ("journal", "Journal"), ("heritage", "Heritage")]
+
+
+def write_test(doc):
+    """test/index.html: the same page with a style switcher on top, for choosing a new
+    look before anything changes on the live page. Never indexed, never linked.
+    Its styles live in test/styles.css and test/styles.js, which are written by hand."""
+    TEST_DIR.mkdir(exist_ok=True)
+    keys = "|".join(k for k, _ in STYLES)
+    early = ('<script>(function(){var k="' + STYLES[0][0] + '",ok=/^(' + keys + ')$/;'
+             'try{var u=new URLSearchParams(location.search).get("style");'
+             'var s=u||localStorage.getItem("iranlift-style");if(ok.test(s))k=s}catch(e){}'
+             'document.documentElement.dataset.style=k})()</script>')
+    buttons = "".join(f'<button type="button" data-set="{k}">{label}</button>'
+                      for k, label in STYLES)
+    bar = (f'<div class="style-bar" role="region" aria-label="Style preview">'
+           f'<div class="style-bar-in"><span class="sb-tag">Test page</span>'
+           f'<span class="sb-lbl">Choose a style</span>'
+           f'<div class="sb-btns" role="group" aria-label="Style">{buttons}</div></div></div>')
+    t = doc
+    for a, b in [('<meta name="robots" content="index,follow">',
+                  '<meta name="robots" content="noindex,nofollow">'),
+                 ('href="site.css">', f'href="../site.css">\n<link rel="stylesheet" href="styles.css">\n{early}'),
+                 ('<script src="site.js"></script>',
+                  '<script src="../site.js"></script>\n<script src="styles.js"></script>'),
+                 ('href="./"', 'href="../"')]:
+        if a not in t:
+            raise SystemExit(f"test page: marker not found: {a[:40]}")
+        t = t.replace(a, b)
+    t = t.replace("<body>", "<body>\n" + bar, 1)
+    t = t.replace("<title>Iran-LIFT", "<title>[Test] Iran-LIFT", 1)
+    (TEST_DIR / "index.html").write_text(t, encoding="utf-8")
+    print(f"wrote {TEST_DIR / 'index.html'}  (style preview)")
 
 
 if __name__ == "__main__":
