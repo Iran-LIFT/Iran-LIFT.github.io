@@ -13,10 +13,10 @@ and free.">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="styles.css">
-<script>(function(){var k="current",ok=/^(current|institute|portal|journal|heritage)$/;try{var u=new URLSearchParams(location.search).get("style");var s=u||localStorage.getItem("iranlift-style");if(ok.test(s))k=s}catch(e){}document.documentElement.dataset.style=k})()</script>
+<script>(function(){var k="paper",ok=/^(paper|institute|atlas|portal|microscopy|journal|nordic|story|heritage)$/;try{var u=new URLSearchParams(location.search).get("style");var s=u||localStorage.getItem("iranlift-style");if(s==="current")s="paper";if(ok.test(s))k=s}catch(e){}document.documentElement.dataset.style=k})()</script>
 </head>
 <body>
-<div class="style-bar" role="region" aria-label="Style preview"><div class="style-bar-in"><span class="sb-tag">Test page</span><span class="sb-lbl">Choose a style</span><div class="sb-btns" role="group" aria-label="Style"><button type="button" data-set="current">Current</button><button type="button" data-set="institute">Institute</button><button type="button" data-set="portal">Portal</button><button type="button" data-set="journal">Journal</button><button type="button" data-set="heritage">Heritage</button></div></div></div>
+<div class="style-bar" role="region" aria-label="Style preview"><div class="style-bar-in"><span class="sb-tag">Test page</span><label class="sb-lbl" for="styleSel">Choose a style to preview</label><select id="styleSel" data-style-select><option value="paper">Style: Paper (live)</option><option value="institute">Style: Institute</option><option value="atlas">Style: Atlas</option><option value="portal">Style: Portal</option><option value="microscopy">Style: Microscopy</option><option value="journal">Style: Journal</option><option value="nordic">Style: Nordic</option><option value="story">Style: Story</option><option value="heritage">Style: Heritage</option></select><span class="sb-note">Nothing changes on the live site until one is chosen.</span></div></div>
 <!--
 THESIS: Iran-LIFT is a live instrument readout, not a diaspora-NGO landing page; one ink
 trace crosses 21 stations and stops at station CURRENT, where the project actually is. It refuses

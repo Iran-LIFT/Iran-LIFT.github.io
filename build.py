@@ -1581,8 +1581,9 @@ and free.">
 
 
 TEST_DIR = HERE / "test"
-STYLES = [("current", "Current"), ("institute", "Institute"), ("portal", "Portal"),
-          ("journal", "Journal"), ("heritage", "Heritage")]
+STYLES = [("paper", "Paper (live)"), ("institute", "Institute"), ("atlas", "Atlas"),
+          ("portal", "Portal"), ("microscopy", "Microscopy"), ("journal", "Journal"),
+          ("nordic", "Nordic"), ("story", "Story"), ("heritage", "Heritage")]
 
 
 def write_test(doc):
@@ -1593,14 +1594,16 @@ def write_test(doc):
     keys = "|".join(k for k, _ in STYLES)
     early = ('<script>(function(){var k="' + STYLES[0][0] + '",ok=/^(' + keys + ')$/;'
              'try{var u=new URLSearchParams(location.search).get("style");'
-             'var s=u||localStorage.getItem("iranlift-style");if(ok.test(s))k=s}catch(e){}'
+             'var s=u||localStorage.getItem("iranlift-style");if(s==="current")s="paper";'
+             'if(ok.test(s))k=s}catch(e){}'
              'document.documentElement.dataset.style=k})()</script>')
-    buttons = "".join(f'<button type="button" data-set="{k}">{label}</button>'
-                      for k, label in STYLES)
+    options = "".join(f'<option value="{k}">Style: {label}</option>' for k, label in STYLES)
     bar = (f'<div class="style-bar" role="region" aria-label="Style preview">'
            f'<div class="style-bar-in"><span class="sb-tag">Test page</span>'
-           f'<span class="sb-lbl">Choose a style</span>'
-           f'<div class="sb-btns" role="group" aria-label="Style">{buttons}</div></div></div>')
+           f'<label class="sb-lbl" for="styleSel">Choose a style to preview</label>'
+           f'<select id="styleSel" data-style-select>{options}</select>'
+           f'<span class="sb-note">Nothing changes on the live site until one is chosen.</span>'
+           f'</div></div>')
     t = doc
     for a, b in [('<meta name="robots" content="index,follow">',
                   '<meta name="robots" content="noindex,nofollow">'),

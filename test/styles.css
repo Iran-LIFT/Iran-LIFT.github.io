@@ -1,6 +1,6 @@
 /* Style preview for the Iran-LIFT test page. Each style is "inspired by" a kind of site
    (an institute, a data portal, a journal, a heritage identity). No real logos, names or
-   brand colours are used. "current" is the live page and has no rules here. */
+   brand colours are used. "paper" is the live page and has no rules here. */
 
 /* ================= switcher bar (every style) ================= */
 .style-bar{position:sticky;top:0;z-index:60;background:#1d2125;color:#e9ecef;
@@ -9,13 +9,12 @@
   display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .sb-tag{background:#f2c94c;color:#3b2f00;border-radius:4px;padding:3px 8px;font-weight:700;
   font-size:.74rem;letter-spacing:.04em;text-transform:uppercase}
-.sb-lbl{opacity:.75}
-.sb-btns{display:flex;flex-wrap:wrap;gap:6px}
-.sb-btns button{font:inherit;color:inherit;background:transparent;cursor:pointer;
-  border:1px solid #4a5157;border-radius:999px;padding:5px 13px}
-.sb-btns button:hover{border-color:#9aa3aa}
-.sb-btns button[aria-pressed="true"]{background:#e9ecef;color:#1d2125;border-color:#e9ecef}
-html:not([data-style="current"]) .railbar{display:none!important}
+.sb-lbl{opacity:.8}
+.style-bar select{font:inherit;font-weight:600;color:#1d2125;background:#e9ecef;border:0;
+  border-radius:6px;padding:6px 30px 6px 10px;cursor:pointer}
+.sb-note{opacity:.6;font-size:.8rem}
+@media (max-width:640px){.sb-note{display:none}}
+html:not([data-style="paper"]) .railbar{display:none!important}
 
 /* ================= shared parts of the new styles ================= */
 .nhead{position:relative;z-index:50;background:var(--hd-bg);color:var(--hd-ink);
@@ -40,48 +39,52 @@ html:not([data-style="current"]) .railbar{display:none!important}
   margin-inline-end:.45em;color:var(--accent)}
 .sicon svg{inline-size:.9em;block-size:.9em}
 
-html:not([data-style="current"]) body{background:var(--paper);background-image:none;
+html:not([data-style="paper"]) body{background:var(--paper);background-image:none;
   font-family:var(--sans)}
-html:not([data-style="current"]) h1,html:not([data-style="current"]) h2,
-html:not([data-style="current"]) h3,html:not([data-style="current"]) .close blockquote,
-html:not([data-style="current"]) .faq dt,html:not([data-style="current"]) .cta{font-stretch:100%}
+html:not([data-style="paper"]) h1,html:not([data-style="paper"]) h2,
+html:not([data-style="paper"]) h3,html:not([data-style="paper"]) .close blockquote,
+html:not([data-style="paper"]) .faq dt,html:not([data-style="paper"]) .cta{font-stretch:100%}
 html[data-style="institute"] .hero .readout,html[data-style="institute"] .hero .pen-note,
+html[data-style="atlas"] .hero .readout,html[data-style="atlas"] .hero .pen-note,
+html[data-style="microscopy"] .hero .readout,html[data-style="microscopy"] .hero .pen-note,
+html[data-style="nordic"] .hero .readout,html[data-style="nordic"] .hero .pen-note,
+html[data-style="story"] .hero .readout,html[data-style="story"] .hero .pen-note,
 html[data-style="heritage"] .hero .readout,html[data-style="heritage"] .hero .pen-note{display:none}
-html:not([data-style="current"]) .cta{background:var(--accent);color:var(--on-accent);
+html:not([data-style="paper"]) .cta{background:var(--accent);color:var(--on-accent);
   border-radius:var(--r)}
-html:not([data-style="current"]) .cta:hover{background:var(--accent-2)}
-html:not([data-style="current"]) .hero{padding-block:clamp(36px,6vw,80px)}
+html:not([data-style="paper"]) .cta:hover{background:var(--accent-2)}
+html:not([data-style="paper"]) .hero{padding-block:clamp(36px,6vw,80px)}
 
 /* ================= Institute (calm research-institute look) ================= */
-html[data-style="institute"]{
+html:is([data-style="institute"],[data-style="atlas"]){
   --paper:#ffffff; --graphite:#1f2a30; --annotation:#5b6870;
   --grid-major:#dfe5e8; --grid-minor:#eef2f4; --line:#e3e8eb;
   --recording:#0a7a72; --unrecorded:#9aa5ab; --projected:#c2553a;
   --accent:#0a7a72; --accent-2:#08625c; --on-accent:#fff;
   --ink-green:#0a7a72; --ink-red:#c2553a; --hd-bg:#ffffff; --hd-ink:#1f2a30;
   --mono:var(--sans); --r:6px}
-html[data-style="institute"] h1,html[data-style="institute"] h2{font-weight:650;letter-spacing:-.015em}
-html[data-style="institute"] .hero{background:#f3f7f8}
-html[data-style="institute"] .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+html:is([data-style="institute"],[data-style="atlas"]) h1,html:is([data-style="institute"],[data-style="atlas"]) h2{font-weight:650;letter-spacing:-.015em}
+html:is([data-style="institute"],[data-style="atlas"]) .hero{background:#f3f7f8}
+html:is([data-style="institute"],[data-style="atlas"]) .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
   gap:24px 56px;align-items:center}
-html[data-style="institute"] .hero .wrap>*:not(.hero-fig){grid-column:1}
-html[data-style="institute"] .hero-fig{grid-column:2;grid-row:1/span 4}
-html[data-style="institute"] .hero-fig svg{inline-size:100%;block-size:auto}
+html:is([data-style="institute"],[data-style="atlas"]) .hero .wrap>*:not(.hero-fig){grid-column:1}
+html:is([data-style="institute"],[data-style="atlas"]) .hero-fig{grid-column:2;grid-row:1/span 4}
+html:is([data-style="institute"],[data-style="atlas"]) .hero-fig svg{inline-size:100%;block-size:auto}
 html[data-style="institute"] .hero-fig .cell{fill:#dff0ee;stroke:#9fcfca;stroke-width:1.5}
 html[data-style="institute"] .hero-fig .nuc{fill:#7fbdb6}
 html[data-style="institute"] .hero-fig .nuc.hot{fill:#c2553a}
-@media (max-width:820px){html[data-style="institute"] .hero .wrap{grid-template-columns:1fr}
-  html[data-style="institute"] .hero-fig{grid-column:1;grid-row:auto;max-inline-size:320px}}
-html[data-style="institute"] .facts li{border:0;background:#e3efee;color:#08625c;
+@media (max-width:820px){html:is([data-style="institute"],[data-style="atlas"]) .hero .wrap{grid-template-columns:1fr}
+  html:is([data-style="institute"],[data-style="atlas"]) .hero-fig{grid-column:1;grid-row:auto;max-inline-size:320px}}
+html:is([data-style="institute"],[data-style="atlas"]) .facts li{border:0;background:#e3efee;color:#08625c;
   border-radius:999px;padding:4px 12px!important;font-size:.82rem}
-html[data-style="institute"] .band{background:#f7f9fa;border-color:var(--line)}
-html[data-style="institute"] .rule{border-top-color:transparent}
-html[data-style="institute"] .person,html[data-style="institute"] .plate div,
-html[data-style="institute"] .thr div{background:#fff;border:1px solid var(--line);
+html:is([data-style="institute"],[data-style="atlas"]) .band{background:#f7f9fa;border-color:var(--line)}
+html:is([data-style="institute"],[data-style="atlas"]) .rule{border-top-color:transparent}
+html:is([data-style="institute"],[data-style="atlas"]) .person,html:is([data-style="institute"],[data-style="atlas"]) .plate div,
+html:is([data-style="institute"],[data-style="atlas"]) .thr div{background:#fff;border:1px solid var(--line);
   border-radius:10px;padding:18px 20px}
-html[data-style="institute"] .plate{gap:16px}
-html[data-style="institute"] .team{gap:16px}
-html[data-style="institute"] .sicon{background:#e3efee;border-radius:10px;padding:.22em}
+html:is([data-style="institute"],[data-style="atlas"]) .plate{gap:16px}
+html:is([data-style="institute"],[data-style="atlas"]) .team{gap:16px}
+html:is([data-style="institute"],[data-style="atlas"]) .sicon{background:#e3efee;border-radius:10px;padding:.22em}
 
 /* ================= Portal (dense data-portal look) ================= */
 html[data-style="portal"]{
@@ -196,3 +199,124 @@ html[data-style="heritage"] .facts li{border:1px solid #c9bfa8;border-radius:999
   font-size:.82rem}
 html[data-style="heritage"] .close{background:#1e2a24;color:#fbf7ef}
 html[data-style="institute"] .facts li::before,html[data-style="heritage"] .facts li::before{display:none}
+
+/* ================= Atlas (Institute look with a line globe on a deep green banner) ================= */
+html[data-style="atlas"]{--accent:#0b6b54; --accent-2:#08503f; --ink-green:#0b6b54; --recording:#0b6b54}
+html[data-style="atlas"] .hero{background:#0d3b30;color:#eaf6f1}
+html[data-style="atlas"] .hero h1{color:#fff}
+html[data-style="atlas"] .hero .lede,html[data-style="atlas"] .hero .cta-dest{color:#cfe6dd}
+html[data-style="atlas"] .hero .lede b{color:#fff}
+html[data-style="atlas"] .hero .facts li{background:rgba(189,240,217,.14);color:#bdf0d9}
+html[data-style="atlas"] .hero .cta{background:#bdf0d9;color:#0d3b30}
+html[data-style="atlas"] .hero .cta:hover{background:#fff}
+html[data-style="atlas"] .globe .disc{fill:rgba(0,40,28,.45);stroke:#bdf0d9;stroke-width:1.4}
+html[data-style="atlas"] .globe .grat path{fill:none;stroke:rgba(189,240,217,.22);stroke-width:.8}
+html[data-style="atlas"] .globe .arc{fill:none;stroke:#e9ffb0;stroke-width:1.3;stroke-dasharray:3 4}
+html[data-style="atlas"] .globe .pl{fill:#e9ffb0}
+html[data-style="atlas"] .globe .halo{fill:none;stroke:rgba(233,255,176,.45);stroke-width:1}
+@media (prefers-reduced-motion:no-preference){
+  html[data-style="atlas"] .globe .arc{animation:dash 6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-70}}}
+html[data-style="atlas"] .sicon{background:#e2f1ec;color:#0b6b54}
+
+/* ================= Microscopy (dark field, fluorescent accents) ================= */
+html[data-style="microscopy"]{
+  --paper:#0b0e12; --graphite:#e7edf3; --annotation:#9aa7b4;
+  --grid-major:#24303b; --grid-minor:#161d24; --line:#24303b;
+  --recording:#3fe0d0; --unrecorded:#5d6b78; --projected:#ff5fa8;
+  --accent:#3fe0d0; --accent-2:#2bc4b5; --on-accent:#05211e;
+  --ink-green:#3fe0d0; --ink-red:#ff5fa8; --hd-bg:#0b0e12; --hd-ink:#e7edf3;
+  --mono:"Martian Mono",ui-monospace,monospace; --r:4px; color-scheme:dark}
+html[data-style="microscopy"] body{color:var(--graphite)}
+html[data-style="microscopy"] a{color:#7fefe4}
+html[data-style="microscopy"] h1,html[data-style="microscopy"] h2{font-weight:650;letter-spacing:-.015em}
+html[data-style="microscopy"] .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 56px;align-items:center}
+html[data-style="microscopy"] .hero .wrap>*:not(.hero-fig){grid-column:1}
+html[data-style="microscopy"] .hero-fig{grid-column:2;grid-row:1/span 4;border:1px solid #24303b;border-radius:6px;overflow:hidden}
+html[data-style="microscopy"] .hero-fig svg{display:block;inline-size:100%;block-size:auto}
+@media (max-width:820px){html[data-style="microscopy"] .hero .wrap{grid-template-columns:1fr}
+  html[data-style="microscopy"] .hero-fig{grid-column:1;grid-row:auto}}
+html[data-style="microscopy"] .micro .field{fill:#020304}
+html[data-style="microscopy"] .micro .mem{fill:none;stroke:#ff5fa8;stroke-width:1.6;opacity:.75}
+html[data-style="microscopy"] .micro .nuc{fill:#2f7bff;opacity:.85}
+html[data-style="microscopy"] .micro .pun{fill:#7dff7a}
+html[data-style="microscopy"] .micro .bar{fill:#fff}
+html[data-style="microscopy"] .micro .lbl{fill:#cfd8e1;font:500 10px var(--mono);letter-spacing:.08em}
+html[data-style="microscopy"] .facts li{border-color:#24303b;color:#9aa7b4}
+html[data-style="microscopy"] .band{background:#0f141a;border-color:#1c252e}
+html[data-style="microscopy"] .rule{border-top-color:#1c252e}
+html[data-style="microscopy"] .person,html[data-style="microscopy"] .plate div,
+html[data-style="microscopy"] .thr div{background:#111820;border:1px solid #24303b;border-radius:6px;padding:16px 18px}
+html[data-style="microscopy"] .plate,html[data-style="microscopy"] .team{gap:14px}
+html[data-style="microscopy"] .sicon{color:#3fe0d0;filter:drop-shadow(0 0 6px rgba(63,224,208,.6))}
+html[data-style="microscopy"] .emblem{filter:drop-shadow(0 0 10px rgba(63,224,208,.35))}
+html[data-style="microscopy"] .close{background:#020304}
+html[data-style="microscopy"] footer{border-top:1px solid #1c252e}
+
+/* ================= Nordic (light, airy, Scandinavian calm) ================= */
+html[data-style="nordic"]{
+  --paper:#f6f5f2; --graphite:#26313a; --annotation:#6a747c;
+  --grid-major:#dedbd3; --grid-minor:#ebe8e1; --line:#e2dfd8;
+  --recording:#3d6c8c; --unrecorded:#a3aab0; --projected:#b5654a;
+  --accent:#2f5d7c; --accent-2:#244a63; --on-accent:#fff;
+  --ink-green:#3d6c8c; --ink-red:#b5654a; --hd-bg:#f6f5f2; --hd-ink:#26313a;
+  --mono:var(--sans); --r:4px}
+html[data-style="nordic"] h1,html[data-style="nordic"] h2{font-weight:500;letter-spacing:-.02em}
+html[data-style="nordic"] h1{font-size:clamp(2.2rem,5.4vw,4.2rem);line-height:1.04;max-width:18ch}
+html[data-style="nordic"] h3{font-weight:600}
+html[data-style="nordic"] .hero{padding-block:clamp(56px,9vw,120px) 0!important;background:#eef1f2}
+html[data-style="nordic"] .hero .wrap{padding-block-end:clamp(30px,4vw,48px)}
+html[data-style="nordic"] .horizon svg{display:block;inline-size:100%;block-size:clamp(110px,16vw,190px)}
+html[data-style="nordic"] .horizon .sun{fill:#e9d3b8}
+html[data-style="nordic"] .horizon .isl{fill:#c9d3d6}
+html[data-style="nordic"] .horizon .pine{fill:#8fa3ab}
+html[data-style="nordic"] .horizon .line{stroke:#9fb2ba;stroke-width:1.2}
+html[data-style="nordic"] .horizon .wave{fill:none;stroke:#b7c6cc;stroke-width:1.2}
+html[data-style="nordic"] .facts li{border:0;padding-inline:0 18px!important;color:#6a747c;font-size:.86rem;
+  text-transform:none;letter-spacing:0}
+html[data-style="nordic"] section{padding-block:clamp(64px,9vw,120px)}
+html[data-style="nordic"] .band{background:#fbfaf8;border-color:transparent}
+html[data-style="nordic"] .rule{border-top-color:transparent}
+html[data-style="nordic"] .person,html[data-style="nordic"] .plate div{border-top:1px solid #d5d1c8}
+html[data-style="nordic"] .sicon{color:#3d6c8c}
+html[data-style="nordic"] .close{background:#26313a;color:#f6f5f2}
+html[data-style="nordic"] .close blockquote{font-weight:500}
+
+/* ================= Story (chapters, big type, reveal on scroll) ================= */
+html[data-style="story"]{
+  --paper:#ffffff; --graphite:#111418; --annotation:#5d646b;
+  --grid-major:#e3e5e8; --grid-minor:#f0f1f3; --line:#e3e5e8;
+  --recording:#0f7a4c; --unrecorded:#9aa1a7; --projected:#d0342c;
+  --accent:#111418; --accent-2:#2c3238; --on-accent:#fff;
+  --ink-green:#0f7a4c; --ink-red:#d0342c; --hd-bg:#ffffff; --hd-ink:#111418;
+  --mono:var(--sans); --r:999px}
+html[data-style="story"] .hero{min-block-size:calc(100vh - 110px);display:flex;align-items:center;
+  background:#111418;color:#f3f4f5}
+html[data-style="story"] .hero h1{color:#fff;font-size:clamp(2.4rem,7vw,6rem);line-height:.98;max-width:14ch}
+html[data-style="story"] .hero .lede{color:#c9cdd1;font-size:1.2rem;max-width:56ch}
+html[data-style="story"] .hero .lede b,html[data-style="story"] .hero .cta-dest{color:#fff}
+html[data-style="story"] .hero .facts li{border-color:#3a4047;color:#c9cdd1}
+html[data-style="story"] .hero .cta{background:#fff;color:#111418}
+html[data-style="story"] .scue{display:inline-flex;align-items:center;gap:8px;margin-block-start:42px;
+  color:#c9cdd1;text-decoration:none;font-size:.9rem}
+html[data-style="story"] .scue svg{inline-size:18px;block-size:18px}
+@media (prefers-reduced-motion:no-preference){
+  html[data-style="story"] .scue svg{animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(5px)}}}
+html[data-style="story"] .chap{display:block;font-size:.8rem;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-green);margin-block-end:10px}
+html[data-style="story"] h2{font-size:clamp(2rem,4.6vw,3.6rem);font-weight:800;letter-spacing:-.03em}
+html[data-style="story"] section[id]{padding-block:clamp(80px,12vw,150px)}
+html[data-style="story"] .band{background:#f6f7f8;border-color:transparent}
+html[data-style="story"] .rule{border-top-color:transparent}
+html[data-style="story"] .lead-2col{grid-template-columns:1fr}
+html[data-style="story"] .big{font-size:clamp(1.25rem,2.4vw,1.7rem);max-width:36ch}
+html[data-style="story"] .sicon{display:none}
+html[data-style="story"] .person,html[data-style="story"] .plate div{border-top:3px solid #111418}
+html[data-style="story"] .sbar{position:fixed;inset-inline:0;bottom:0;block-size:4px;z-index:70;
+  background:#0f7a4c;transform-origin:0 50%;transform:scaleX(0)}
+html[data-style="story"] .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+html[data-style="story"] .rv.in{opacity:1;transform:none}
+html[data-style="story"] .close{background:#111418;color:#fff}
+html:not([data-style="paper"]) .facts li::before{display:none}
+html[data-style="microscopy"] .ncta,html[data-style="microscopy"] .cta{color:#05211e}

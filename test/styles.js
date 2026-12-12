@@ -1,27 +1,32 @@
 /* Style preview for the Iran-LIFT test page.
-   The switcher reloads the page with ?style=<name>, so every style starts from the
-   same untouched page. "current" changes nothing. The other styles get a new header,
-   a new line-icon set on every section, and one extra piece each (see below). */
+   The dropdown reloads the page with ?style=<name>, so every style starts from the same
+   untouched page. "paper" is the live look and changes nothing. Every other style gets a
+   new header and the site's own line-icon set, plus one signature piece each:
+   Institute (cell figure), Atlas (line globe), Portal (side menu), Microscopy (fluorescence
+   field), Journal (kicker), Nordic (horizon drawing), Story (chapters and scroll reveal),
+   Heritage (researcher network and pattern band). */
 (function () {
   "use strict";
   const root = document.documentElement;
-  const style = root.dataset.style || "current";
+  const style = root.dataset.style || "paper";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- switcher ---------- */
-  $$(".style-bar [data-set]").forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.set === style));
-    b.addEventListener("click", () => {
-      try { localStorage.setItem("iranlift-style", b.dataset.set); } catch (e) {}
+  const sel = $("[data-style-select]");
+  if (sel) {
+    sel.value = style;
+    sel.addEventListener("change", () => {
+      try { localStorage.setItem("iranlift-style", sel.value); } catch (e) {}
       const u = new URL(location.href);
-      u.searchParams.set("style", b.dataset.set);
+      u.searchParams.set("style", sel.value);
       location.href = u.toString();
     });
-  });
-  if (style === "current") return;
+  }
+  if (style === "paper") return;
 
-  /* ---------- icons, drawn for this site (24px grid, 1.6 stroke) ---------- */
+  /* ---------- icons drawn for this site (24px grid, 1.6 stroke) ---------- */
   const A = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
   const ICONS = {
     what: `<svg ${A}><circle cx="5" cy="7" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="13" r="2.4"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6.7 8.2 10.2 11.6M17.3 7.2 13.8 11.5M7.6 17.9 10.3 14.6M16.4 16.8 13.8 14.6"/></svg>`,
@@ -39,11 +44,10 @@
   };
   $$("main section[id]").forEach((sec) => {
     const h = $("h2", sec);
-    const svg = ICONS[sec.id];
-    if (!h || !svg) return;
+    if (!h || !ICONS[sec.id]) return;
     const i = document.createElement("span");
     i.className = "sicon";
-    i.innerHTML = svg;
+    i.innerHTML = ICONS[sec.id];
     h.prepend(i);
   });
 
@@ -63,20 +67,50 @@
   $(".masthead")?.replaceWith(head);
   $("#railbar")?.remove();
 
+  const heroSec = $(".hero");
   const hero = $(".hero .wrap");
+  const figure = (cls, svg) => {
+    const f = document.createElement("div");
+    f.className = "hero-fig " + cls;
+    f.setAttribute("aria-hidden", "true");
+    f.innerHTML = svg;
+    hero.append(f);
+  };
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-  /* ---------- Institute: a science figure beside the headline ---------- */
+  /* ---------- Institute: cells beside the headline ---------- */
   if (style === "institute" && hero) {
-    const fig = document.createElement("div");
-    fig.className = "hero-fig";
-    fig.setAttribute("aria-hidden", "true");
-    let cells = "";
     const pts = [[70, 80, 46], [175, 60, 34], [250, 130, 52], [120, 175, 40], [205, 230, 30], [60, 250, 36], [300, 245, 26]];
-    pts.forEach(([x, y, r], i) => {
-      cells += `<circle cx="${x}" cy="${y}" r="${r}" class="cell"/><circle cx="${x + r * 0.15}" cy="${y - r * 0.1}" r="${r * 0.36}" class="nuc${i % 3 ? "" : " hot"}"/>`;
-    });
-    fig.innerHTML = `<svg viewBox="0 0 360 300">${cells}</svg>`;
-    hero.append(fig);
+    figure("cells", `<svg viewBox="0 0 360 300">${pts.map(([x, y, r], i) =>
+      `<circle cx="${x}" cy="${y}" r="${r}" class="cell"/><circle cx="${x + r * .15}" cy="${y - r * .1}" r="${r * .36}" class="nuc${i % 3 ? "" : " hot"}"/>`).join("")}</svg>`);
+  }
+
+  /* ---------- Atlas: a line globe linking places where the team works ---------- */
+  if (style === "atlas" && hero) {
+    const R = 150, C = 160, lon0 = 0, lat0 = 22, rad = Math.PI / 180;
+    const proj = (lon, lat) => {
+      const l = (lon - lon0) * rad, p = lat * rad, p0 = lat0 * rad;
+      const cosc = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+      return [C + R * Math.cos(p) * Math.sin(l), C - R * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l)), cosc >= 0];
+    };
+    const line = (pts) => {
+      let d = "", pen = false;
+      pts.forEach(([lon, lat]) => { const [x, y, v] = proj(lon, lat); if (v) { d += (pen ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); pen = true; } else pen = false; });
+      return d;
+    };
+    let grat = "";
+    for (let lon = -180; lon < 180; lon += 20) { const pts = []; for (let lat = -90; lat <= 90; lat += 3) pts.push([lon, lat]); grat += `<path d="${line(pts)}"/>`; }
+    for (let lat = -60; lat <= 80; lat += 20) { const pts = []; for (let lon = -180; lon <= 180; lon += 3) pts.push([lon, lat]); grat += `<path d="${line(pts)}"/>`; }
+    const places = [[24.9, 60.2], [22.3, 60.5], [10.8, 59.9], [4.7, 50.9], [13.4, 38.1], [18.4, -33.9], [-46.6, -23.6]];
+    const hub = places[1];
+    const arc = (a, b) => {
+      const pts = []; for (let t = 0; t <= 1.0001; t += .05) pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + Math.sin(Math.PI * t) * 8]);
+      return `<path class="arc" d="${line(pts)}"/>`;
+    };
+    const arcs = places.filter((p) => p !== hub).map((p) => arc(hub, p)).join("");
+    const dots = places.map(([lo, la]) => { const [x, y] = proj(lo, la); return `<circle class="pl" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/><circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>`; }).join("");
+    figure("globe", `<svg viewBox="0 0 320 320"><circle class="disc" cx="${C}" cy="${C}" r="${R}"/><g class="grat">${grat}</g>${arcs}${dots}</svg>`);
   }
 
   /* ---------- Portal: side menu with every section ---------- */
@@ -91,10 +125,25 @@
     while (main.firstChild) body.append(main.firstChild);
     main.classList.add("pmain");
     main.append(side, body);
-    const kicker = document.createElement("p");
-    kicker.className = "pkicker";
-    kicker.textContent = "Iran-LIFT  /  Bio-Related Fields  /  Stage 1: GoNDISHAPUR";
-    hero?.prepend(kicker);
+    const k = document.createElement("p");
+    k.className = "pkicker";
+    k.textContent = "Iran-LIFT  /  Bio-Related Fields  /  Stage 1: GoNDISHAPUR";
+    hero?.prepend(k);
+  }
+
+  /* ---------- Microscopy: a fluorescence field beside the headline ---------- */
+  if (style === "microscopy" && hero) {
+    let cells = "", puncta = "";
+    for (let i = 0; i < 14; i++) {
+      const x = 30 + rnd() * 300, y = 30 + rnd() * 240, r = 20 + rnd() * 22, rot = rnd() * 180;
+      cells += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${rot.toFixed(0)})"><ellipse class="mem" rx="${(r * 1.25).toFixed(0)}" ry="${r.toFixed(0)}"/><ellipse class="nuc" cx="${(r * .1).toFixed(0)}" rx="${(r * .5).toFixed(0)}" ry="${(r * .42).toFixed(0)}"/></g>`;
+      for (let j = 0; j < 4; j++) puncta += `<circle class="pun" cx="${(x + (rnd() - .5) * r * 2).toFixed(0)}" cy="${(y + (rnd() - .5) * r * 1.6).toFixed(0)}" r="${(1.2 + rnd() * 1.8).toFixed(1)}"/>`;
+    }
+    figure("micro", `<svg viewBox="0 0 360 300">
+      <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <rect width="360" height="300" class="field"/><g filter="url(#glow)">${cells}${puncta}</g>
+      <rect x="282" y="270" width="54" height="4" class="bar"/><text x="309" y="263" class="lbl" text-anchor="middle">20 µm</text>
+      <text x="14" y="22" class="lbl">CH1 · CH2 · CH3 · MERGE</text></svg>`);
   }
 
   /* ---------- Journal: a kicker line above the headline ---------- */
@@ -105,26 +154,71 @@
     hero.prepend(k);
   }
 
+  /* ---------- Nordic: a quiet horizon under the headline ---------- */
+  if (style === "nordic" && heroSec) {
+    let isl = "";
+    [[120, 30, 10], [300, 60, 16], [520, 40, 12], [760, 90, 22], [1010, 50, 13]].forEach(([x, w, h]) => {
+      isl += `<path class="isl" d="M${x - w} 140 Q${x} ${140 - h * 2} ${x + w} 140z"/>`;
+      for (let t = 0; t < 3; t++) { const tx = x - w * .5 + t * w * .45; isl += `<path class="pine" d="M${tx} ${140 - h * 1.2} l-5 ${h * .9} h10z"/>`; }
+    });
+    const waves = [150, 160, 172].map((y, i) => `<path class="wave" d="M0 ${y} Q 150 ${y - 3} 300 ${y} T 600 ${y} T 900 ${y} T 1200 ${y}" style="opacity:${.7 - i * .2}"/>`).join("");
+    const band = document.createElement("div");
+    band.className = "horizon";
+    band.setAttribute("aria-hidden", "true");
+    band.innerHTML = `<svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMax slice"><circle class="sun" cx="930" cy="96" r="34"/>${isl}<path class="line" d="M0 140H1200"/>${waves}</svg>`;
+    heroSec.append(band);
+  }
+
+  /* ---------- Story: chapters, a reading bar and gentle reveal ---------- */
+  if (style === "story") {
+    const bar = document.createElement("div");
+    bar.className = "sbar";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.append(bar);
+    const upd = () => {
+      const h = document.documentElement;
+      bar.style.transform = `scaleX(${Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))})`;
+    };
+    addEventListener("scroll", upd, { passive: true }); upd();
+    let n = 0;
+    $$("main section[id]").forEach((sec) => {
+      const h = $("h2", sec);
+      if (!h) return;
+      n += 1;
+      const c = document.createElement("span");
+      c.className = "chap";
+      c.textContent = "Chapter " + String(n).padStart(2, "0");
+      h.before(c);
+    });
+    const cue = document.createElement("a");
+    cue.className = "scue";
+    cue.href = "#what";
+    cue.innerHTML = `Begin the story <svg ${A}><path d="M12 5v14M6 13l6 6 6-6"/></svg>`;
+    hero?.append(cue);
+    if (!reduce && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+      $$("main section[id] .wrap").forEach((w) => { w.classList.add("rv"); io.observe(w); });
+    }
+  }
+
   /* ---------- Heritage: researchers linked by shared keywords ---------- */
-  if (style === "heritage" && hero) {
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (style === "heritage" && heroSec) {
+    seed = 7;
     const W = 1200, H = 520, N = 46, nodes = [];
-    for (let i = 0; i < N; i++) nodes.push([rnd() * W, rnd() * H, rnd() < 0.18]);
+    for (let i = 0; i < N; i++) nodes.push([rnd() * W, rnd() * H, rnd() < .18]);
     let lines = "";
     nodes.forEach((a, i) => nodes.slice(i + 1).forEach((b) => {
-      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (d < 170) lines += `<line x1="${a[0] | 0}" y1="${a[1] | 0}" x2="${b[0] | 0}" y2="${b[1] | 0}"/>`;
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 170) lines += `<line x1="${a[0] | 0}" y1="${a[1] | 0}" x2="${b[0] | 0}" y2="${b[1] | 0}"/>`;
     }));
-    const dots = nodes.map(([x, y, red], i) => `<circle cx="${x | 0}" cy="${y | 0}" r="${red ? 6 : 3.5}" class="${red ? "nr" : "ng"}" style="--d:${(i % 9) * 0.4}s"/>`).join("");
+    const dots = nodes.map(([x, y, red], i) => `<circle cx="${x | 0}" cy="${y | 0}" r="${red ? 6 : 3.5}" class="${red ? "nr" : "ng"}" style="--d:${(i % 9) * .4}s"/>`).join("");
     const net = document.createElement("div");
     net.className = "hnet";
     net.setAttribute("aria-hidden", "true");
     net.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><g class="nl">${lines}</g>${dots}</svg>`;
-    $(".hero").prepend(net);
+    heroSec.prepend(net);
     const band = document.createElement("div");
     band.className = "girih";
     band.setAttribute("aria-hidden", "true");
-    $(".hero").after(band);
+    heroSec.after(band);
   }
 })();
