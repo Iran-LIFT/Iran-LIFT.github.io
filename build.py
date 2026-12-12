@@ -1522,11 +1522,11 @@ and free.">
       <dd>Yes. Colleagues of any background are welcome as contributors on teams and as
         mentors.</dd>
       <dt>Who benefits most from joining?</dt>
-      <dd>Researchers looking for collaborators in their own niche, and especially those whose
-        studies or careers have been disrupted recently.</dd>
+      <dd>Researchers looking for collaborators in their own niche, and especially those in
+        early stages of their career, such as MSc and PhD students and postdocs.</dd>
       <dt>Are there any minimum requirements?</dt>
-      <dd>A STEM degree and five to seven keywords that describe your expertise. No fee, no
-        account.</dd>
+      <dd>A STEM degree, minimum Bachelor&rsquo;s, and five to seven keywords that describe
+        your expertise. No fee, no account.</dd>
       <dt>Is this connected to any government?</dt>
       <dd>No. Iran-LIFT is diaspora-led and non-profit, with no state affiliation or
         government funding.</dd>
