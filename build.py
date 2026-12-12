@@ -231,7 +231,7 @@ def team_cards():
 
 # Scientific outputs and news are announced on LinkedIn; the site only points there
 # (Ehsan, 12 Dec 2026). A plain link: nothing is loaded from LinkedIn.
-OUTPUTS_URL = "https://www.linkedin.com/in/ehsan-pashay-ahi-co-founder-of-iran-lift-b3420038"
+OUTPUTS_URL = "https://www.linkedin.com/in/ehsan-pashay-ahi-founder-of-iran-lift-b3420038"
 
 OPPORTUNITIES = [
     ("Contributions to scientific outputs",
