@@ -3,17 +3,16 @@
    brand colours are used. "paper" is the live page and has no rules here. */
 
 /* ================= switcher bar (every style) ================= */
-.style-bar{position:sticky;top:0;z-index:60;background:#1d2125;color:#e9ecef;
-  font:500 .86rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
-.style-bar-in{max-width:1240px;margin-inline:auto;padding:8px clamp(14px,4vw,40px);
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.sb-tag{background:#f2c94c;color:#3b2f00;border-radius:4px;padding:3px 8px;font-weight:700;
-  font-size:.74rem;letter-spacing:.04em;text-transform:uppercase}
-.sb-lbl{opacity:.8}
+.style-bar{position:fixed;inset-inline-end:14px;bottom:14px;z-index:80;background:#1d2125;
+  color:#e9ecef;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.28);
+  font:500 .84rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;max-inline-size:calc(100vw - 28px)}
+.style-bar-in{padding:8px 10px 8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.sb-tag{background:#f2c94c;color:#3b2f00;border-radius:4px;padding:3px 7px;font-weight:700;
+  font-size:.7rem;letter-spacing:.04em;text-transform:uppercase}
+.sb-lbl,.sb-note{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .style-bar select{font:inherit;font-weight:600;color:#1d2125;background:#e9ecef;border:0;
-  border-radius:6px;padding:6px 30px 6px 10px;cursor:pointer}
-.sb-note{opacity:.6;font-size:.8rem}
-@media (max-width:640px){.sb-note{display:none}}
+  border-radius:6px;padding:6px 28px 6px 10px;cursor:pointer}
+html[data-style="story"] .style-bar{bottom:20px}
 html:not([data-style="paper"]) .railbar{display:none!important}
 
 /* ================= shared parts of the new styles ================= */
