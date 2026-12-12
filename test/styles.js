@@ -16,13 +16,7 @@
   /* ---------- switcher ---------- */
   const sel = $("[data-style-select]");
   if (sel) {
-    sel.value = style;
-    sel.addEventListener("change", () => {
-      try { localStorage.setItem("iranlift-style", sel.value); } catch (e) {}
-      const u = new URL(location.href);
-      u.searchParams.set("style", sel.value);
-      location.href = u.toString();
-    });
+    sel.value = style; /* the change itself is handled inline on the select, so it works even from cache */
   }
   if (style === "paper") return;
 

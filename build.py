@@ -1601,15 +1601,21 @@ def write_test(doc):
     bar = (f'<div class="style-bar" role="region" aria-label="Style preview">'
            f'<div class="style-bar-in"><span class="sb-tag">Test page</span>'
            f'<label class="sb-lbl" for="styleSel">Choose a style to preview</label>'
-           f'<select id="styleSel" data-style-select>{options}</select>'
+           f'<select id="styleSel" data-style-select '
+           f'onchange="try{{localStorage.setItem(\'iranlift-style\',this.value)}}catch(e){{}}'
+           f'var u=new window.URL(location.href);u.searchParams.set(\'style\',this.value);location.replace(u)">'
+           f'{options}</select>'
            f'<span class="sb-note">Nothing changes on the live site until one is chosen.</span>'
            f'</div></div>')
+    import hashlib
+    ver = hashlib.sha1(b"".join((TEST_DIR / f).read_bytes() for f in ("styles.css", "styles.js")
+                                if (TEST_DIR / f).exists())).hexdigest()[:8]
     t = doc
     for a, b in [('<meta name="robots" content="index,follow">',
                   '<meta name="robots" content="noindex,nofollow">'),
-                 ('href="site.css">', f'href="../site.css">\n<link rel="stylesheet" href="styles.css">\n{early}'),
+                 ('href="site.css">', f'href="../site.css">\n<link rel="stylesheet" href="styles.css?v={ver}">\n{early}'),
                  ('<script src="site.js"></script>',
-                  '<script src="../site.js"></script>\n<script src="styles.js"></script>'),
+                  f'<script src="../site.js"></script>\n<script src="styles.js?v={ver}"></script>'),
                  ('href="./"', 'href="../"')]:
         if a not in t:
             raise SystemExit(f"test page: marker not found: {a[:40]}")
