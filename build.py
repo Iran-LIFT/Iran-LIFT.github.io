@@ -143,7 +143,7 @@ INFO = dict(name="Shayan Jalali",
 # Each renders as one card in #who, in this order.
 TEAM = [
     ("Dr. Zeinab Ghasemishahrestani",
-     "Scientific Network Organizer/Manager, Bio-Related Fields"),
+     "Scientific Network Lead, Bio-Related Fields"),
     ("Dr. Mehran Khorshid",
      "Head of Innovation, Interdisciplinary Bio-Related Projects, and "
      "Academia&ndash;Industry Bridging"),
@@ -153,7 +153,7 @@ TEAM = [
     ("Dr. Laur\u00e8ne Alicia Lecaudey",
      "Manager of Iranian and Non-Iranian Student Participants in the Nordic "
      "Countries, Bio-Related Fields"),
-    ("Vahid Saqagandomabadi", "Scientific Network Administration"),
+    ("Vahid Saqagandomabadi", "Scientific Network Administration, Bio-Related Fields"),
     ("Pooran Ghiasizadeh", "Student Network Administration, Bio-Related Fields"),
 ]
 
@@ -165,6 +165,14 @@ SCHOLAR = {
     "Dr. Mehran Khorshid": "2tCx3XIAAAAJ",
     "Dr. Leandro Lofeu": "HrfBResAAAAJ",
     "Dr. Laur\u00e8ne Alicia Lecaudey": "pQkTR40AAAAJ",
+}
+
+
+# Priority contacts besides LEAD, as Ehsan asked (11 Dec 2026). Every team member can
+# be reached; these are the first addresses to write to.
+CONTACTS = {
+    "Dr. Zeinab Ghasemishahrestani": "zeinab.ghasemishahrestani@uct.ac.za",
+    "Vahid Saqagandomabadi": "vahid.saqagandomabadi@unipa.it",
 }
 
 
@@ -186,8 +194,11 @@ def team_cards():
       </div>'''
     rest = [(INFO['name'], INFO['detail'])] + TEAM
     def card(name, role):
-        link = scholar_link(name)
-        link = f'\n        <p class="links">{link}</p>' if link else ""
+        bits = [scholar_link(name)]
+        if name in CONTACTS:
+            bits.append(f'<a href="mailto:{CONTACTS[name]}">{CONTACTS[name]}</a>')
+        bits = " &middot; ".join(b for b in bits if b)
+        link = f'\n        <p class="links">{bits}</p>' if bits else ""
         return f'''<div class="person">
         <h3>{name}</h3>
         <p>{role}</p>{link}
@@ -1496,7 +1507,10 @@ and free.">
       <dd>No. Iran-LIFT is diaspora-led and non-profit, with no state affiliation or
         government funding.</dd>
       <dt>Who do I write to?</dt>
-      <dd><a href="mailto:{LEAD['email']}">{LEAD['email']}</a></dd>
+      <dd>Every member of the team can be reached. For a first contact, please write to
+        <a href="mailto:{LEAD['email']}">{LEAD['name']}</a>,
+        <a href="mailto:{CONTACTS['Dr. Zeinab Ghasemishahrestani']}">Dr. Zeinab Ghasemishahrestani</a>
+        or <a href="mailto:{CONTACTS['Vahid Saqagandomabadi']}">Vahid Saqagandomabadi</a>.</dd>
     </dl>
   </div>
 </section>
@@ -1526,8 +1540,8 @@ and free.">
         <li><span class="k">Contact</span><span>Only shared if you opt in.</span></li>
         <li><span class="k">Governance</span><span><b>Diaspora-led and non-profit.</b>
           Not governmental, not political.</span></li>
-        <li><span class="k">Withdraw</span><span>Any time. Write to the contact address and
-          your entry is removed.</span></li>
+        <li><span class="k">Withdraw</span><span>Any time. Write to one of the
+          <a href="#who">contacts in our team</a> and your entry is removed.</span></li>
         <li><span class="k">This site</span><span>Collects nothing. No cookies, no
           analytics.</span></li>
       </ul>
