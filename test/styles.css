@@ -21,11 +21,11 @@ html:not([data-style="paper"]) .railbar{display:none!important}
 .nhead-in{display:flex;align-items:center;gap:18px 26px;min-block-size:64px;flex-wrap:wrap;
   padding-block:8px}
 .nbrand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:inherit}
-.nbrand .nmark{font-weight:800;font-size:1.3rem;letter-spacing:-.01em}
-.nbrand .nmark .ir{font-style:italic}
-.nbrand .nmark .l,.nbrand .nmark .i{color:var(--ink-green)}
-.nbrand .nmark .f,.nbrand .nmark .t{color:var(--ink-red)}
+.nbrand .nmark{font-size:1.3rem}
 .nsub{font-size:.82rem;opacity:.75}
+/* dark headers: the logo sits on its own light plate, so its colours stay exactly as they are */
+html:is([data-style="portal"],[data-style="microscopy"]) .nbrand .nmark{background:#fff;
+  padding:3px 10px 4px;border-radius:6px}
 .nnav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-inline-start:auto}
 .nnav a{color:inherit;text-decoration:none;font-size:.95rem;padding-block:4px;
   border-block-end:2px solid transparent}
@@ -139,7 +139,6 @@ html[data-style="journal"]{
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
   --mono:var(--sans); --r:0}
 html[data-style="journal"] .nhead{border-block-end:3px double #141414}
-html[data-style="journal"] .nbrand .nmark{font-family:var(--serif);font-weight:700;font-size:1.5rem}
 html[data-style="journal"] h1,html[data-style="journal"] h2,html[data-style="journal"] h3,
 html[data-style="journal"] .close blockquote,html[data-style="journal"] .big{font-family:var(--serif)}
 html[data-style="journal"] h1{font-weight:700;font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.02;

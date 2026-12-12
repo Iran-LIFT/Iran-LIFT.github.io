@@ -572,11 +572,16 @@ section{padding-block:clamp(72px,10vw,128px)}
 
 /* ---------- masthead ---------- */
 .masthead{padding-block:22px 0}
-.mark{font-family:var(--sans);font-stretch:125%;font-weight:800;font-style:italic;
-  font-size:1.5rem;letter-spacing:-.03em;text-decoration:none;display:inline-block}
-.mark .l,.mark .i{color:var(--recording)}
-.mark .f,.mark .t{color:var(--projected)}
-.mark .ir{color:var(--graphite);margin-inline-end:.16em}
+/* The Iran-LIFT logo, as in the project's own figures: "Iran" in black bold italic, a
+   hyphen, then LIFT in outlined letters, L green, I white, F and T red. Never recoloured. */
+.mark{font-family:Archivo,system-ui,sans-serif;font-stretch:100%;font-weight:800;font-style:italic;
+  font-size:1.5rem;letter-spacing:-.01em;text-decoration:none;display:inline-block;white-space:nowrap}
+.mark .ir,.mark .hy{color:#111}
+.mark .l,.mark .i,.mark .f,.mark .t{-webkit-text-stroke:.1em #1c1c1c;paint-order:stroke fill;
+  letter-spacing:.02em}
+.mark .l{color:#8fcb7c;-webkit-text-stroke-color:#1f3a14}
+.mark .i{color:#ffffff;-webkit-text-stroke-color:#222}
+.mark .f,.mark .t{color:#d51212;-webkit-text-stroke-color:#5c0000}
 
 /* ---------- hero ---------- */
 .hero{padding-block:clamp(18px,2.4vw,32px) clamp(48px,7vw,88px)}
@@ -1210,7 +1215,7 @@ def railbar(where, home=""):
     fixed = ''
     return f'''<div class="railbar" id="railbar" hidden{fixed}>
   <div class="wrap railbar-in">
-    <a class="mark mark-sm" href="{home or './'}"><span class="ir">Iran</span><span
+    <a class="mark mark-sm" href="{home or './'}"><span class="ir">Iran</span><span class="hy">-</span><span
       class="l">L</span><span class="i">I</span><span class="f">F</span><span class="t">T</span></a>
     <button class="rail-sections mono" id="railToggle" aria-expanded="false"
             aria-controls="railMenu">
@@ -1317,7 +1322,7 @@ and free.">
 
 <header class="masthead" id="top">
   <div class="wrap">
-    <a class="mark" href="./"><span class="ir">Iran</span><span class="l">L</span><span class="i">I</span><span class="f">F</span><span class="t">T</span></a>
+    <a class="mark" href="./"><span class="ir">Iran</span><span class="hy">-</span><span class="l">L</span><span class="i">I</span><span class="f">F</span><span class="t">T</span></a>
   </div>
 </header>
 

@@ -54,7 +54,7 @@
   const head = document.createElement("header");
   head.className = "nhead";
   head.innerHTML = `<div class="wrap nhead-in">
-      <a class="nbrand" href="../"><span class="nmark">${$(".masthead .mark")?.innerHTML || "Iran-LIFT"}</span><span class="nsub">Bio-Related Fields</span></a>
+      <a class="nbrand" href="../"><span class="mark nmark">${$(".masthead .mark")?.innerHTML || "Iran-LIFT"}</span><span class="nsub">Bio-Related Fields</span></a>
       <nav class="nnav" aria-label="Sections">${nav}</nav>
       <a class="ncta" href="${form}" target="_blank" rel="noopener noreferrer">Join${ICONS.arrow}</a>
     </div>`;
