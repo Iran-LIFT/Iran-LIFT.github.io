@@ -706,7 +706,7 @@ h2+*{margin-block-start:clamp(18px,2.4vw,26px)}
 .person h3{margin-block:8px 6px}
 .person .vacant{color:var(--annotation);font-style:italic}
 .person p{font-size:.94rem;margin-block:0 8px}
-.team{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(18px,2.6vw,26px) clamp(20px,3vw,32px)}
+.team{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(18px,2.6vw,26px) clamp(20px,3vw,32px)}
 .team .person h3{font-size:1.08rem;line-height:1.3}
 .team .person p{color:var(--graphite)}
 .team .links{font-size:.88rem;overflow-wrap:anywhere}

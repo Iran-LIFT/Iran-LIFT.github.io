@@ -94,7 +94,7 @@ html[data-style="portal"]{
 html[data-style="portal"] body{font-size:.98rem;line-height:1.55}
 html[data-style="portal"] h1{font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:600;max-width:none}
 html[data-style="portal"] h2{font-size:1.32rem;font-weight:600;background:#e8eff6;
-  border-inline-start:4px solid var(--accent);padding:8px 12px;margin-block-end:4px}
+  border-block-end:2px solid var(--accent);padding:8px 12px;margin-block-end:4px}
 html[data-style="portal"] h3{font-weight:600}
 html[data-style="portal"] .big{font-size:1.02rem;max-width:80ch}
 html[data-style="portal"] .sec-head{margin-block-end:18px}
@@ -322,3 +322,24 @@ html[data-style="microscopy"] .nhead{border-block-end:2px solid #3fe0d0}
 html[data-style="microscopy"] .nhead .nnav a{color:#0b0e12}
 html[data-style="microscopy"] .nhead .nsub{color:#3a4652}
 @media (max-width:520px){.nsub{display:none}.nhead-in{flex-wrap:nowrap}}
+
+/* ---------- harmony pass (all new styles) ---------- */
+html:not([data-style="paper"]) .pie-name{font-stretch:100%;letter-spacing:-.01em}
+html:not([data-style="paper"]) .facts{gap:8px}
+@media (min-width:980px){
+  html:not([data-style="paper"]):not([data-style="journal"]) .plate{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:640px) and (max-width:979px){
+  html:not([data-style="paper"]):not([data-style="journal"]) .plate{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html:is([data-style="institute"],[data-style="atlas"]) section{padding-block:clamp(56px,7.5vw,104px)}
+html:is([data-style="institute"],[data-style="atlas"]) .plate div h3{font-size:1.02rem}
+.hstrip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-block:22px 4px}
+.hs-dots{display:flex;gap:5px}
+.hs-dots i{inline-size:10px;block-size:10px;border-radius:50%;border:1.5px solid currentColor;opacity:.45}
+.hs-dots i.on{background:currentColor;opacity:1}
+.hs-dots i.now{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 30%,transparent)}
+.hs-lbl{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+html[data-style="atlas"] .hstrip{color:#bdf0d9}
+html:is([data-style="institute"],[data-style="nordic"],[data-style="heritage"]) .hstrip{color:var(--accent)}
+html[data-style="microscopy"] .hstrip{color:#3fe0d0}
+html[data-style="story"] .hstrip{color:#fff}
+@media (max-width:420px){.hs-dots{gap:3px}.hs-dots i{inline-size:8px;block-size:8px}}

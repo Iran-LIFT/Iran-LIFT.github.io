@@ -30,7 +30,7 @@
     gain: `<svg ${A}><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M14.5 8H18v3.5"/></svg>`,
     stages: `<svg ${A}><path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg>`,
     stations: `<svg ${A}><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg>`,
-    wait: `<svg ${A}><path d="M7 3h10M7 21h10"/><path d="M8 3c0 5 8 6 8 9s-8 4-8 9"/><path d="M16 3c0 5-8 6-8 9"/><path d="M10 18.5h4"/></svg>`,
+    wait: `<svg ${A}><path d="M6 3h12M6 21h12"/><path d="M7.5 3v2.6a4.5 4.5 0 0 0 2 3.7L12 12l2.5 2.7a4.5 4.5 0 0 1 2 3.7V21"/><path d="M16.5 3v2.6a4.5 4.5 0 0 1-2 3.7L12 12l-2.5 2.7a4.5 4.5 0 0 0-2 3.7V21"/><path d="M9.5 19.5h5"/></svg>`,
     fields: `<svg ${A}><path d="M12 3v9h9"/><path d="M20.5 15.5A9 9 0 1 1 8.5 3.7"/><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"/></svg>`,
     run: `<svg ${A}><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></svg>`,
     questions: `<svg ${A}><path d="M4 5h16v11H9l-4 3.5V16H4z"/><path d="M10 9a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4"/><circle cx="12" cy="14" r=".5" fill="currentColor"/></svg>`,
@@ -62,6 +62,24 @@
     </div>`;
   $(".masthead")?.replaceWith(head);
   $("#railbar")?.remove();
+
+  /* the stations list waits for the hero trace to finish drawing; these styles have no trace */
+  $$(".stns.drawing").forEach((l) => l.classList.remove("drawing"));
+
+  /* the headline names the trace, so styles without it show progress as a strip of 21 stations */
+  const nums = $$("#stations .stn-n").map((n) => Math.max(...(n.textContent.match(/\d+/g) || [0]).map(Number)));
+  const total = Math.max(0, ...nums);
+  const done = $$("#stations .stn.done").length;
+  const stns = Array.from({ length: total });
+  const facts = $(".hero .facts");
+  if (total && facts && !["portal", "journal"].includes(style)) {
+    const strip = document.createElement("div");
+    strip.className = "hstrip";
+    strip.setAttribute("role", "img");
+    strip.setAttribute("aria-label", `Stage 1: station ${done} of ${total}`);
+    strip.innerHTML = `<span class="hs-dots">${stns.map((_, i) => `<i class="${i < done ? "on" : ""}${i === done - 1 ? " now" : ""}"></i>`).join("")}</span><span class="hs-lbl">Station ${done} of ${total}</span>`;
+    facts.after(strip);
+  }
 
   const heroSec = $(".hero");
   const hero = $(".hero .wrap");
