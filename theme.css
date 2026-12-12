@@ -375,3 +375,18 @@ html[data-style="story"] .hstrip{color:#fff}
   html:not([data-style="paper"]) .team,html:not([data-style="paper"]) .plate{gap:10px!important}
   html:not([data-style="paper"]) .close blockquote{font-size:1.7rem}
 }
+
+/* phones: the whole opening fits on one screen; the figure becomes a quiet background */
+@media (max-width:600px){
+  html:not([data-style="paper"]) .hero{position:relative;overflow:hidden;padding-block:26px 30px!important}
+  html:not([data-style="paper"]) .hero .wrap>*{position:relative;z-index:1}
+  html:not([data-style="paper"]) .hero .wrap>.hero-fig{position:absolute;z-index:0;inset-inline-end:-70px;top:-30px;
+    inline-size:230px;max-inline-size:none;margin:0;opacity:.22;pointer-events:none}
+  html:not([data-style="paper"]) .hero .lede{margin-block-start:12px}
+  html:not([data-style="paper"]) .hero .facts{margin-block-start:14px}
+  html:not([data-style="paper"]) .hstrip{flex-wrap:nowrap;margin-block-start:14px}
+  html:not([data-style="paper"]) .hs-dots{gap:3px}
+  html:not([data-style="paper"]) .hs-dots i{inline-size:7px;block-size:7px}
+  html:not([data-style="paper"]) .hs-lbl{white-space:nowrap}
+  html:not([data-style="paper"]) .hero .readout-act{margin-block-start:18px}
+}
