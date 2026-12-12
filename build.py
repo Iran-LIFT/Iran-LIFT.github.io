@@ -1204,7 +1204,6 @@ the verdict, and DESIGN.md
 
 SECTIONS = [("what", "What this is"), ("who", "Our team"),
             ("bio", "Scientific directions"), ("gain", "Opportunities"),
-            ("outputs", "Outputs and news"),
             ("stages", "Three stages"), ("stations", "The 21 stations"),
             ("wait", "Why it takes months"), ("fields", "Who has registered"),
             ("run", "How it is run"), ("questions", "Questions"), ("register", "Register")]
@@ -1429,19 +1428,6 @@ and free.">
     <div class="plate">
       {opps_html}
     </div>
-  </div>
-</section>
-
-<hr class="rule">
-
-<section id="outputs">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Outputs and news</h2>
-      <p class="big">Scientific outputs and news from Iran-LIFT are shared on LinkedIn.</p>
-    </div>
-    <p><a class="btn-line" href="{OUTPUTS_URL}" target="_blank" rel="noopener noreferrer">See them on
-      LinkedIn <span aria-hidden="true">&rarr;</span></a></p>
   </div>
 </section>
 
